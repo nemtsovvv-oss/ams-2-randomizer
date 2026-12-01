@@ -467,18 +467,17 @@ function applyEventView() {
 
     button.classList.toggle(
       "hidden",
-      (publicResultsOnly && ["vote", "admin"].includes(name)) ||
+      (publicResultsOnly && name === "vote") ||
       (name === "gt3-admin" && !isAdmin)
     );
   });
 
   if (publicResultsOnly) {
     $("vote").classList.add("hidden");
-    $("admin").classList.add("hidden");
     $("gt3-admin").classList.add("hidden");
 
     const active = document.querySelector(".tab.active");
-    if (!active || ["vote", "admin", "gt3-admin"].includes(active.dataset.tab)) {
+    if (!active || ["vote", "gt3-admin"].includes(active.dataset.tab)) {
       tab("result");
     }
   }
@@ -492,7 +491,7 @@ function tab(name) {
   if (
     currentEvent?.result &&
     !isAdmin &&
-    ["vote", "admin", "gt3-admin"].includes(name)
+    ["vote", "gt3-admin"].includes(name)
   ) {
     name = "result";
   }
