@@ -397,6 +397,11 @@ function installExtraStyles() {
     .event-form-label{font-size:12px;font-weight:750;color:var(--muted);margin-top:5px}
     .event-form input{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1720;color:var(--text);font:inherit}
     .event-form input[type=date]{color-scheme:dark}
+    .event-history-actions{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap}
+    .event-form{display:grid;gap:9px}
+    .event-form-label{font-size:12px;font-weight:750;color:var(--muted);margin-top:5px}
+    .event-form input{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1720;color:var(--text);font:inherit}
+    .event-form input[type=date]{color-scheme:dark}
 
     .stats-bar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
     .stats-bar-card{min-width:0;padding:11px;border:1px solid var(--line);border-radius:11px;background:#0d1720}
@@ -823,22 +828,21 @@ async function loadAdmin() {
   $("login-panel").classList.add("hidden");
   $("admin-panel").classList.remove("hidden");
 
-  if (currentEvent) {
-    $("event-name").value = currentEvent.title;
-    $("toggle-event").textContent = isOpen
-      ? "Закрыть голосование"
-      : "Открыть голосование";
-  }
+  $("admin-event-summary").textContent = currentEvent
+    ? "Активный вечер: " + currentEvent.title + " · " + formatEventDate(currentEvent.created_at)
+    : "Сейчас нет активного вечера. Создай новый, когда будете готовы.";
+  $("toggle-event").classList.toggle("hidden", !currentEvent);
+  $("draw").classList.toggle("hidden", !currentEvent);
+  $("finish-event").classList.toggle("hidden", !currentEvent);
+  $("toggle-event").textContent = isOpen ? "Закрыть голосование" : "Открыть голосование";
 
   renderAdminOptions();
   ensureAdminVotersPanel();
   ensureAdminResultsPanel();
   installNewEventButton();
 
-  if (currentEvent) {
-    await loadAdminVoters();
-    await loadHistory();
-  }
+  if (currentEvent) await loadAdminVoters();
+  await loadHistory();
 
   await loadGT3Records();
   await renderGT3EntryForms();
@@ -1094,78 +1098,143 @@ async function deleteVote(nickname) {
   showNotice("Голос удалён. Этот ник сможет проголосовать заново.");
 }
 
-async function saveEventTitle(){if(!currentEvent||!isAdmin)return;const title=$("event-name").value.trim();if(!title||title===currentEvent.title)return;const {error}=await sb.from("events").update({title}).eq("id",currentEvent.id);if(error){showNotice("Не удалось сохранить название: "+error.message);$("event-name").value=currentEvent.title;return;}currentEvent.title=title;$("event-title").textContent=title;showNotice("Название сохранено.");}
-$("event-name").addEventListener("change",saveEventTitle);
-$("event-name").addEventListener("blur",saveEventTitle);
-function installNewEventButton(){if($("create-new-event"))return;const button=document.createElement("button");button.id="create-new-event";button.className="btn primary";button.textContent="＋ Новый гоночный вечер";$("admin-primary-actions")?.prepend(button);button.onclick=createNewRaceEvent;}
+function formatEventDate(value) {
+  if (!value) return "Дата не указана";
+  return new Date(value).toLocaleDateString("ru-RU", {
+    timeZone: "Asia/Almaty", day: "2-digit", month: "long", year: "numeric"
+  });
+}
+
+function showEventForm({title = "", date = ""} = {}) {
+  return new Promise(resolve => {
+    const backdrop = document.createElement("div");
+    backdrop.className = "ui-dialog-backdrop";
+    const dialog = document.createElement("section");
+    dialog.className = "ui-dialog";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.innerHTML = `
+      <h2 class="ui-dialog-title">${title ? "Переименовать вечер" : "Новый гоночный вечер"}</h2>
+      <form class="event-form">
+        <label class="event-form-label" for="event-form-title">Название</label>
+        <input id="event-form-title" maxlength="80" required value="${escapeHtml(title)}" placeholder="Например, Гонка 11 декабря">
+        <label class="event-form-label" for="event-form-date">Дата вечера</label>
+        <input id="event-form-date" type="date" required value="${escapeHtml(date)}">
+        <div class="ui-dialog-actions">
+          <button class="ui-dialog-btn" type="button" data-cancel>Отмена</button>
+          <button class="ui-dialog-btn primary" type="submit">Сохранить</button>
+        </div>
+      </form>`;
+    backdrop.appendChild(dialog);
+    document.body.appendChild(backdrop);
+    const finish = value => { backdrop.remove(); resolve(value); };
+    dialog.querySelector("[data-cancel]").onclick = () => finish(null);
+    backdrop.onclick = event => { if (event.target === backdrop) finish(null); };
+    dialog.querySelector("form").onsubmit = event => {
+      event.preventDefault();
+      const newTitle = dialog.querySelector("#event-form-title").value.trim();
+      const newDate = dialog.querySelector("#event-form-date").value;
+      if (!newTitle || !newDate) return;
+      finish({title:newTitle, date:newDate});
+    };
+    dialog.querySelector("#event-form-title").focus();
+  });
+}
+
+function installNewEventButton() {
+  if ($("create-new-event")) return;
+  const button = document.createElement("button");
+  button.id = "create-new-event";
+  button.className = "btn primary";
+  button.textContent = "＋ Создать новый вечер";
+  $("admin-primary-actions")?.prepend(button);
+  button.onclick = createNewRaceEvent;
+}
 
 async function createNewRaceEvent() {
   if (!isAdmin) return;
-
-  const title = $("event-name").value.trim();
-
-  if (!title) {
-    showNotice("Введи название нового вечера.");
+  if (currentEvent) {
+    showNotice("Сначала заверши текущий вечер. Он появится в истории, после этого можно создать следующий.");
     return;
   }
 
-  if (!await showConfirm(
-    `Создать новый гоночный вечер «${title}»?\n\n` +
-    "Предыдущий вечер будет сохранён в истории. " +
-    "Его гонки и хот-лапы останутся без изменений."
-  )) return;
-
   const button = $("create-new-event");
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone:"Asia/Almaty", year:"numeric", month:"2-digit", day:"2-digit"
+  }).format(new Date());
+  const values = await showEventForm({date:today});
+  if (!values) return;
+
   button.disabled = true;
+  const eventDate = new Date(values.date + "T12:00:00+05:00").toISOString();
+  const {data:newEvent,error} = await sb.from("events").insert({
+    title: values.title,
+    created_at: eventDate,
+    is_current: true,
+    voting_open: true,
+    result: null
+  }).select("*").single();
 
-  if (currentEvent) {
-    const { error: archiveError } = await sb
-      .from("events")
-      .update({ is_current: false })
-      .eq("id", currentEvent.id);
-
-    if (archiveError) {
-      button.disabled = false;
-      showNotice("Не удалось архивировать предыдущий вечер: " + archiveError.message);
-      return;
-    }
-  }
-
-  const { data: newEvent, error: createError } = await sb
-    .from("events")
-    .insert({
-      title,
-      is_current: true,
-      voting_open: true,
-      result: null
-    })
-    .select("*")
-    .single();
-
-  if (createError) {
-    if (currentEvent) {
-      const { error: restoreError } = await sb
-        .from("events")
-        .update({ is_current: true })
-        .eq("id", currentEvent.id);
-
-      if (restoreError) {
-        console.error("Не удалось восстановить прежний вечер", restoreError);
-      }
-    }
-
+  if (error) {
     button.disabled = false;
-    showNotice("Не удалось создать новый вечер: " + createError.message);
+    showNotice("Не удалось создать вечер: " + error.message);
     return;
   }
 
   currentEvent = newEvent;
   isOpen = true;
-
   await init();
-
-  showNotice("Новый гоночный вечер создан. Старые результаты сохранены.");
+  showNotice("Новый вечер создан.");
   button.disabled = false;
+}
+
+$("finish-event").onclick = async () => {
+  if (!isAdmin || !currentEvent) return;
+  if (!await showConfirm(
+    "Завершить этот гоночный вечер? Он попадёт в историю. Голосование будет закрыто, а результаты и хот-лапы останутся сохранены.",
+    {title:"Завершить вечер", confirmText:"Завершить"}
+  )) return;
+
+  const {error} = await sb.from("events")
+    .update({is_current:false, voting_open:false})
+    .eq("id", currentEvent.id)
+    .eq("is_current", true);
+
+  if (error) {
+    showNotice("Не удалось завершить вечер: " + error.message);
+    return;
+  }
+
+  currentEvent = null;
+  isOpen = false;
+  await init();
+  tab("admin");
+  showNotice("Вечер завершён и сохранён в истории.");
+};
+
+async function renameArchivedEvent(eventId) {
+  if (!isAdmin) return;
+  const {data:event,error:loadError} = await sb.from("events")
+    .select("id,title,created_at,is_current").eq("id",eventId).maybeSingle();
+  if (loadError || !event) {
+    showNotice("Не удалось загрузить вечер для переименования.");
+    return;
+  }
+  if (event.is_current) return;
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone:"Asia/Almaty", year:"numeric", month:"2-digit", day:"2-digit"
+  }).format(new Date(event.created_at));
+  const values = await showEventForm({title:event.title,date});
+  if (!values) return;
+  const createdAt = new Date(values.date + "T12:00:00+05:00").toISOString();
+  const {error} = await sb.from("events").update({title:values.title,created_at:createdAt}).eq("id",eventId);
+  if (error) {
+    showNotice("Не удалось обновить вечер: " + error.message);
+    return;
+  }
+  await loadHistory();
+  await loadGT3Records();
+  showNotice("Название и дата вечера обновлены.");
 }
 
 $("toggle-event").onclick = async () => {
