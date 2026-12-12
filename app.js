@@ -561,7 +561,7 @@ async function init() {
   isAdmin = false;
 
   if (!ev) {
-    $("connection").textContent = "Создай гоночный вечер в SQL / админке";
+    $("connection").textContent = "Сейчас нет активного гоночного вечера. Администратор может создать новый в разделе «Администрирование».";
     await loadOptions();
     await loadGT3Records();
 
