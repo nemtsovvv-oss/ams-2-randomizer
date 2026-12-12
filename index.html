@@ -485,6 +485,97 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
  .site-header .tab[data-tab="gt3-admin"]{grid-column:1/-1}
 }
 
+
+/* Clear two-column primary navigation + separate admin-only tool */
+.site-header .tabs{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:transparent;
+}
+.site-header .tabs .tab{
+ width:100%;
+ min-width:0;
+ min-height:56px;
+ margin:0;
+ padding:13px 12px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ line-height:1.25;
+ border:1px solid #344957;
+ border-radius:12px;
+ background:linear-gradient(145deg,#172733,#101b24);
+ color:#c4d0d8;
+ font-size:13px;
+ font-weight:800;
+}
+.site-header .tabs .tab>span{display:block;max-width:100%;min-width:0}
+.site-header .tabs .tab.active{
+ border-color:#b9f36b85;
+ background:linear-gradient(145deg,#293d27,#18291e);
+ color:#f4f8fa;
+ box-shadow:inset 0 0 0 1px #b9f36b18,0 5px 18px #0002;
+}
+.site-header .tabs .tab.active:after{content:none}
+.admin-tools-nav{
+ display:grid;
+ grid-template-columns:1fr;
+ gap:7px;
+ margin-top:13px;
+ padding:12px 13px 13px;
+ border:1px solid #293b48;
+ border-radius:13px;
+ background:#0b151e88;
+}
+.admin-tools-label{
+ color:#718795;
+ font-size:9px;
+ font-weight:900;
+ letter-spacing:.16em;
+}
+.admin-tools-nav .tab{
+ justify-self:start;
+ width:min(100%,360px);
+ min-height:43px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:10px 15px;
+ border:1px solid #435363;
+ border-radius:10px;
+ background:#172631;
+ color:#d5e0e6;
+ font-size:12px;
+ font-weight:750;
+ white-space:normal;
+ text-align:center;
+ overflow-wrap:anywhere;
+}
+.admin-tools-nav .tab.active{
+ border-color:#b9f36b85;
+ background:#263a26;
+ color:#f3f8f1;
+}
+@media(max-width:760px){
+ .site-header .tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .site-header .tabs .tab{min-height:54px;padding:12px 9px;font-size:12px}
+ .admin-tools-nav{margin-top:11px}
+ .admin-tools-nav .tab{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .site-header .tabs .tab,.admin-tools-nav .tab{transition:background .2s ease,border-color .2s ease,transform .2s ease}
+ .site-header .tabs .tab:hover,.admin-tools-nav .tab:hover{transform:translateY(-1px);border-color:#627887;background:#20313c}
+ .site-header .tabs .tab.active:hover,.admin-tools-nav .tab.active:hover{background:#293d27}
+}
+
 </style>
 </head>
 <body>
@@ -511,12 +602,15 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
   </div>
 
   <nav class="tabs" aria-label="Основная навигация">
-   <button class="tab active" data-tab="vote"><span class="tab-index">01</span><span>Голосование</span></button>
-   <button class="tab" data-tab="result"><span class="tab-index">02</span><span>Результат</span></button>
-   <button class="tab" data-tab="records"><span class="tab-index">03</span><span>Рекорды</span></button>
-   <button class="tab" data-tab="admin"><span class="tab-index">04</span><span>Администрирование</span></button>
-   <button class="tab hidden" data-tab="gt3-admin"><span class="tab-index">05</span><span>Управление хот-лапами</span></button>
+   <button class="tab active" data-tab="vote"><span>Голосование</span></button>
+   <button class="tab" data-tab="result"><span>Результат</span></button>
+   <button class="tab" data-tab="records"><span>Рекорды</span></button>
+   <button class="tab" data-tab="admin"><span>Администрирование</span></button>
   </nav>
+  <div class="admin-tools-nav hidden" id="admin-tools-nav">
+   <div class="admin-tools-label">ИНСТРУМЕНТЫ АДМИНИСТРАТОРА</div>
+   <button class="tab" data-tab="gt3-admin"><span>Управление хот-лапами</span></button>
+  </div>
  </header>
 
  <section id="vote">
@@ -659,3 +753,4 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
 <script src="app.js"></script>
 </body>
 </html>
+
