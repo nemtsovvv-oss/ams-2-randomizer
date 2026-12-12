@@ -576,6 +576,13 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
  .site-header .tabs .tab.active:hover,.admin-tools-nav .tab.active:hover{background:#293d27}
 }
 
+
+/* Final navigation placement override: admin is the fourth primary tab */
+.site-header .tabs > .tab[data-tab="admin"]{
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
 </style>
 </head>
 <body>
@@ -754,10 +761,3 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
 </body>
 </html>
 
-
-
-/* Keep the four primary tabs in a strict 2x2 grid on every screen */
-.site-header .tabs>.tab[data-tab="admin"]{
- grid-column:auto!important;
- grid-row:auto;
-}
