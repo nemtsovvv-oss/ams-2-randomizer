@@ -362,25 +362,101 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
 @media(max-width:600px){.vote-waiting{min-height:410px;padding:34px 20px}.vote-waiting-orbit-one{width:250px;height:250px}.vote-waiting-orbit-two{width:340px;height:340px}.vote-waiting-bottom{left:14px;right:14px;font-size:7px}}
 @media(prefers-reduced-motion:reduce){.vote-waiting-orbit,.vote-waiting-pulse{animation:none}}
 
+
+/* Unified AMS2 masthead and navigation */
+.site-header{position:relative;margin:0 0 25px;padding:0 0 18px;border-bottom:1px solid #293b48}
+.site-header:after{content:"";position:absolute;left:0;bottom:-1px;width:92px;height:2px;background:var(--accent);box-shadow:0 0 18px #b9f36b45}
+.site-header .top{min-height:46px;margin:0 0 35px;padding:0 0 12px;border-bottom:1px solid #ffffff0b}
+.brand-lockup{display:inline-flex;align-items:center;gap:11px;color:inherit;text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:39px;height:39px;border:1px solid #b9f36b75;border-radius:11px;background:linear-gradient(145deg,#b9f36b20,#b9f36b05);color:var(--accent);font-size:14px;font-weight:950;letter-spacing:-.08em;box-shadow:inset 0 1px #ffffff12}
+.brand-copy{display:grid;gap:2px}
+.brand-copy strong{font-size:13px;line-height:1;font-weight:950;letter-spacing:.16em}
+.brand-copy small{color:#8295a3;font-size:8px;font-weight:850;letter-spacing:.16em}
+#connection{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-color:#344957;background:#101b24;color:#9aadb9;font-size:10px;letter-spacing:.035em}
+#connection:before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#91a4b1;box-shadow:0 0 8px #91a4b155}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;padding:0 0 24px}
+.hero-copy{min-width:0}
+.hero-kicker{margin-bottom:13px;color:#8ea3b1;font-size:9px;font-weight:900;letter-spacing:.2em}
+.hero-kicker span{padding:0 5px;color:var(--accent)}
+.hero h1{margin:0 0 11px;font-size:clamp(42px,7.5vw,72px);line-height:.91;letter-spacing:-.075em;font-weight:950}
+.hero h1 em{color:var(--accent);font-style:normal}
+.hero .lead{max-width:570px;margin:0;color:#9aabba;font-size:13px;line-height:1.65}
+.hero-aside{display:flex;align-items:flex-end;gap:12px;padding:0 2px 5px 20px;border-left:1px solid #344957;flex:0 0 auto}
+.hero-aside-number{color:#eaf1f5;font-size:35px;line-height:.9;font-weight:950;letter-spacing:-.08em;font-variant-numeric:tabular-nums}
+.hero-aside-number span{padding:0 2px;color:#718593;font-size:17px}
+.hero-aside-label{color:#718593;font-size:8px;font-weight:900;line-height:1.55;letter-spacing:.16em}
+.site-header .tabs{display:flex;align-items:stretch;gap:7px;margin:0;padding:7px;border:1px solid #293d4b;border-radius:14px;background:#0b151e}
+.site-header .tab{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;flex:1 1 auto;padding:9px 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:#91a3af;font-size:12px;font-weight:750;white-space:nowrap}
+.site-header .tab-index{color:#627887;font-size:9px;font-weight:900;font-variant-numeric:tabular-nums}
+.site-header .tab.active{border-color:#b9f36b35;background:linear-gradient(110deg,#b9f36b1c,#b9f36b08);color:#f0f6f8;box-shadow:inset 0 0 0 1px #b9f36b0a}
+.site-header .tab.active .tab-index{color:var(--accent)}
+.site-header .tab:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){
+ .site-header{margin-bottom:21px;padding-bottom:14px}
+ .site-header .top{margin-bottom:26px}
+ .hero{padding-bottom:20px}
+ .hero h1{font-size:clamp(43px,11vw,62px)}
+ .hero-aside{gap:8px;padding-left:13px}
+ .hero-aside-number{font-size:29px}
+ .site-header .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
+ .site-header .tab{min-width:0;min-height:42px;gap:6px;padding:8px 6px;font-size:11px}
+ .site-header .tab-index{font-size:8px}
+ .site-header .tab[data-tab="admin"]{grid-column:span 2}
+}
+@media(max-width:420px){
+ .brand-mark{width:35px;height:35px}
+ .brand-copy small{font-size:7px;letter-spacing:.12em}
+ #connection{max-width:145px;padding:6px 8px;font-size:9px}
+ .hero{gap:12px}
+ .hero-kicker{font-size:8px;letter-spacing:.14em}
+ .hero-aside{padding-left:9px}
+ .hero-aside-number{font-size:25px}
+ .hero-aside-label{font-size:7px}
+ .site-header .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .site-header .tab[data-tab="admin"]{grid-column:auto}
+ .site-header .tab[data-tab="admin"] span:last-child{white-space:normal;line-height:1.15}
+}
+@media(prefers-reduced-motion:no-preference){
+ .brand-mark{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+ .brand-lockup:hover .brand-mark{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 5px 20px #b9f36b18}
+ .site-header .tab{transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease}
+ .site-header .tab:hover{transform:translateY(-1px);color:#f1f6f8;background:#ffffff08}
+ .site-header .tab.active:hover{background:linear-gradient(110deg,#b9f36b24,#b9f36b0c)}
+}
+
 </style>
 </head>
 <body>
 <div class="wrap">
- <div class="top">
-  <div class="brand">AMS2 / RACE NIGHT</div>
-  <div class="status" id="connection">Ожидание настройки</div>
- </div>
+ <header class="site-header">
+  <div class="top">
+   <a class="brand-lockup" href="#" aria-label="AMS2 Race Night — главная">
+    <span class="brand-mark">02</span>
+    <span class="brand-copy"><strong>AMS2</strong><small>RACE NIGHT / RANDOMIZER</small></span>
+   </a>
+   <div class="status" id="connection">Ожидание настройки</div>
+  </div>
 
- <h1>Выбираем,<br>что едем.</h1>
- <div class="lead">Голосование команды и случайная жеребьёвка конфигурации гоночного вечера.</div>
+  <div class="hero">
+   <div class="hero-copy">
+    <div class="hero-kicker">COMMUNITY RACE GENERATOR <span>·</span> AUTOMOBILISTA 2</div>
+    <h1>Выбираем,<br><em>что едем.</em></h1>
+    <div class="lead">Голосование команды и случайная жеребьёвка конфигурации гоночного вечера.</div>
+   </div>
+   <div class="hero-aside" aria-hidden="true">
+    <span class="hero-aside-number">01<span>/</span>02</span>
+    <span class="hero-aside-label">VOTE<br>DRAW<br>RACE</span>
+   </div>
+  </div>
 
- <div class="tabs">
-  <button class="tab active" data-tab="vote">Голосование</button>
-  <button class="tab" data-tab="result">Результат</button>
-  <button class="tab" data-tab="records">Рекорды</button>
-  <button class="tab" data-tab="admin">Администрирование</button>
-  <button class="tab hidden" data-tab="gt3-admin">Управление хот-лапами</button>
- </div>
+  <nav class="tabs" aria-label="Основная навигация">
+   <button class="tab active" data-tab="vote"><span class="tab-index">01</span><span>Голосование</span></button>
+   <button class="tab" data-tab="result"><span class="tab-index">02</span><span>Результат</span></button>
+   <button class="tab" data-tab="records"><span class="tab-index">03</span><span>Рекорды</span></button>
+   <button class="tab" data-tab="admin"><span class="tab-index">04</span><span>Администрирование</span></button>
+   <button class="tab hidden" data-tab="gt3-admin"><span class="tab-index">05</span><span>Управление хот-лапами</span></button>
+  </nav>
+ </header>
 
  <section id="vote">
   <div id="vote-waiting" class="vote-waiting hidden">
