@@ -1105,6 +1105,14 @@ function formatEventDate(value) {
   });
 }
 
+function eventDateInputValue(value = new Date()) {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone:"Asia/Almaty", year:"numeric", month:"2-digit", day:"2-digit"
+  }).formatToParts(new Date(value));
+  const part = type => parts.find(item => item.type === type)?.value || "";
+  return part("year") + "-" + part("month") + "-" + part("day");
+}
+
 function showEventForm({title = "", date = ""} = {}) {
   return new Promise(resolve => {
     const backdrop = document.createElement("div");
@@ -1159,9 +1167,7 @@ async function createNewRaceEvent() {
   }
 
   const button = $("create-new-event");
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone:"Asia/Almaty", year:"numeric", month:"2-digit", day:"2-digit"
-  }).format(new Date());
+  const today = eventDateInputValue();
   const values = await showEventForm({date:today});
   if (!values) return;
 
@@ -1221,9 +1227,7 @@ async function renameArchivedEvent(eventId) {
     return;
   }
   if (event.is_current) return;
-  const date = new Intl.DateTimeFormat("en-CA", {
-    timeZone:"Asia/Almaty", year:"numeric", month:"2-digit", day:"2-digit"
-  }).format(new Date(event.created_at));
+  const date = eventDateInputValue(event.created_at);
   const values = await showEventForm({title:event.title,date});
   if (!values) return;
   const createdAt = new Date(values.date + "T12:00:00+05:00").toISOString();
@@ -2310,7 +2314,7 @@ async function loadHistory() {
   // One-time rename requested for the existing December 11 session.
   const legacyEvent = (data || []).find(event =>
     String(event.title || "").trim().toLowerCase() === "test daytona" &&
-    new Date(event.created_at).toLocaleDateString("en-CA", {timeZone:"Asia/Almaty"}) === "2026-12-11"
+    eventDateInputValue(event.created_at) === "2026-12-11"
   );
   if (legacyEvent) {
     const {error:renameError} = await sb.from("events")
