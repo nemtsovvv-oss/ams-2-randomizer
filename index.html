@@ -227,6 +227,35 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
   .race-result-card:hover{transform:translateY(-3px);border-color:#66808e;box-shadow:0 17px 34px #0005}
 }
 
+
+/* Responsive results layout: keep race cards readable on phones */
+#result-card{width:100%;min-width:0;overflow:hidden}
+#result-card .result-races{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%;min-width:0}
+#result-card .race-result-card{width:100%;min-width:0;max-width:100%;overflow:hidden}
+#result-card .race-result-track{max-width:100%;white-space:normal;word-break:normal;overflow-wrap:anywhere}
+#result-card .race-result-kicker{min-width:0;white-space:normal;line-height:1.35}
+#result-card .race-result-class-row{min-width:0;flex-wrap:wrap}
+#result-card .race-result-class-label{min-width:0;flex:1 1 120px}
+#result-card .race-result-class{max-width:100%;min-width:0;white-space:normal;word-break:normal;overflow-wrap:anywhere}
+#result-card .race-result-specs{min-width:0}
+#result-card .race-result-spec{min-width:0}
+#result-card .race-result-spec-copy{min-width:0}
+#result-card .race-result-spec-copy strong{word-break:normal;overflow-wrap:anywhere}
+@media(max-width:760px){
+  #result-card{padding:14px}
+  #result-card .result-races{grid-template-columns:minmax(0,1fr);gap:12px}
+  #result-card .race-result-card{padding:17px!important}
+  #result-card .race-result-track{font-size:clamp(25px,7vw,34px)!important}
+  #result-card .race-result-specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){
+  #result-card .race-result-specs{grid-template-columns:minmax(0,1fr)}
+  #result-card .race-result-spec{padding:9px 11px}
+  #result-card .race-result-class-row{align-items:flex-start;flex-direction:column}
+  #result-card .race-result-class{max-width:100%;text-align:left}
+  #result-card .race-result-index{font-size:9px}
+}
+
 </style>
 </head>
 <body>
