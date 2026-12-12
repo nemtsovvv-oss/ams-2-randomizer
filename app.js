@@ -2238,6 +2238,18 @@ async function loadHistory() {
     return;
   }
 
+  // One-time rename requested for the existing December 11 session.
+  const legacyEvent = (data || []).find(event =>
+    String(event.title || "").trim().toLowerCase() === "test daytona" &&
+    new Date(event.created_at).toLocaleDateString("en-CA", {timeZone:"Asia/Almaty"}) === "2026-12-11"
+  );
+  if (legacyEvent) {
+    const {error:renameError} = await sb.from("events")
+      .update({title:"Гонка 11 декабря"}).eq("id",legacyEvent.id).eq("is_current",false);
+    if (!renameError) legacyEvent.title = "Гонка 11 декабря";
+    else console.error("Не удалось переименовать старый вечер", renameError);
+  }
+
   historyContainer.innerHTML = (data || []).map(event => {
     const tracks = resultValues(event.result?.track);
     const trackNames = tracks.map(optionLabel).join(" / ");
