@@ -339,6 +339,29 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
  .draw-cinema,.draw-overlay,.draw-machine-caption.is-revealed{animation:none}
 }
 
+
+/* Waiting state between race nights */
+.vote-waiting{position:relative;isolation:isolate;min-height:440px;display:grid;place-items:center;overflow:hidden;padding:42px 24px;border:1px solid #354c5b;border-radius:20px;background:radial-gradient(ellipse at 50% 42%,#203746 0%,#101e29 45%,#09131c 100%);box-shadow:0 22px 70px #0005}
+.vote-waiting.hidden{display:none}
+.vote-waiting:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;background-image:linear-gradient(#6b87951c 1px,transparent 1px),linear-gradient(90deg,#6b87951c 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.vote-waiting-orbit{position:absolute;z-index:-1;left:50%;top:47%;width:310px;height:310px;border:1px solid #b9f36b16;border-radius:50%;transform:translate(-50%,-50%)}
+.vote-waiting-orbit-one{animation:waitingOrbit 26s linear infinite}
+.vote-waiting-orbit-two{width:430px;height:430px;border-color:#8ba5b314;animation:waitingOrbit 38s linear infinite reverse}
+.vote-waiting-content{max-width:520px;text-align:center}
+.vote-waiting-kicker{display:flex;align-items:center;justify-content:center;gap:8px;color:#a9bac5;font-size:9px;font-weight:900;letter-spacing:.2em}
+.vote-waiting-kicker>span,.vote-waiting-pulse{width:7px;height:7px;border-radius:50%;background:#b9f36b;box-shadow:0 0 13px #b9f36b}
+.vote-waiting-symbol{display:grid;place-items:center;width:76px;height:76px;margin:28px auto 19px;border:1px solid #b9f36b55;border-radius:23px;background:linear-gradient(145deg,#b9f36b19,#b9f36b05);font-size:34px;box-shadow:0 0 55px #b9f36b12}
+.vote-waiting-content .eyebrow{color:#b9f36b;font-size:9px;letter-spacing:.22em;font-weight:900}
+.vote-waiting-content h2{margin:10px 0 12px;color:#f1f5f7;font-size:clamp(27px,5vw,39px);line-height:1.08;letter-spacing:-.055em;font-weight:950}
+.vote-waiting-content p{max-width:420px;margin:0 auto;color:#9aadb9;font-size:13px;line-height:1.7}
+.vote-waiting-status{display:inline-flex;align-items:center;gap:9px;margin-top:25px;padding:10px 14px;border:1px solid #405545;border-radius:30px;background:#b9f36b0b;color:#c6d4c0;font-size:10px;font-weight:750;letter-spacing:.035em}
+.vote-waiting-pulse{animation:waitingPulse 2s ease-in-out infinite}
+.vote-waiting-bottom{position:absolute;left:22px;right:22px;bottom:17px;display:flex;justify-content:space-between;color:#627987;font-size:8px;font-weight:850;letter-spacing:.16em}
+@keyframes waitingOrbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes waitingPulse{0%,100%{opacity:1;box-shadow:0 0 13px #b9f36b}50%{opacity:.45;box-shadow:0 0 3px #b9f36b}}
+@media(max-width:600px){.vote-waiting{min-height:410px;padding:34px 20px}.vote-waiting-orbit-one{width:250px;height:250px}.vote-waiting-orbit-two{width:340px;height:340px}.vote-waiting-bottom{left:14px;right:14px;font-size:7px}}
+@media(prefers-reduced-motion:reduce){.vote-waiting-orbit,.vote-waiting-pulse{animation:none}}
+
 </style>
 </head>
 <body>
@@ -360,25 +383,38 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
  </div>
 
  <section id="vote">
-  <div class="panel">
-   <div class="row">
-    <div>
-     <h2 id="event-title">Следующая гонка</h2>
-     <div class="hint" id="event-state">Голосование открыто</div>
-    </div>
-    <span class="status" id="vote-count">0 голосов</span>
+  <div id="vote-waiting" class="vote-waiting hidden">
+   <div class="vote-waiting-orbit vote-waiting-orbit-one"></div>
+   <div class="vote-waiting-orbit vote-waiting-orbit-two"></div>
+   <div class="vote-waiting-content">
+    <div class="vote-waiting-kicker"><span></span> AMS2 · RACE NIGHT</div>
+    <div class="vote-waiting-symbol">🏁</div>
+    <div class="eyebrow">NEXT SESSION</div>
+    <h2>Следующий заезд<br>ещё впереди</h2>
+    <p>Предыдущий гоночный вечер завершён. Как только администратор создаст новый, здесь появятся варианты для голосования.</p>
+    <div class="vote-waiting-status"><span class="vote-waiting-pulse"></span> Ожидаем новый гоночный вечер</div>
    </div>
-   <div class="field">
-    <label for="nickname">Твой ник</label>
-    <input id="nickname" maxlength="30" placeholder="Например, Vlad">
-   </div>
+   <div class="vote-waiting-bottom"><span>NO ACTIVE EVENT</span><span>STANDBY MODE</span></div>
   </div>
-
-  <div class="cols" id="vote-categories"></div>
-
-  <div class="actions">
-   <button class="btn primary" id="submit-vote">Отдать голос</button>
-   <button class="btn" id="refresh">Обновить данные</button>
+  <div id="vote-active-content">
+   <div class="panel">
+    <div class="row">
+     <div>
+      <h2 id="event-title">Следующая гонка</h2>
+      <div class="hint" id="event-state">Голосование открыто</div>
+     </div>
+     <span class="status" id="vote-count">0 голосов</span>
+    </div>
+    <div class="field">
+     <label for="nickname">Твой ник</label>
+     <input id="nickname" maxlength="30" placeholder="Например, Vlad">
+    </div>
+   </div>
+   <div class="cols" id="vote-categories"></div>
+   <div class="actions">
+    <button class="btn primary" id="submit-vote">Отдать голос</button>
+    <button class="btn" id="refresh">Обновить данные</button>
+   </div>
   </div>
  </section>
 
