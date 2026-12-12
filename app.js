@@ -1277,6 +1277,120 @@ async function playDrawReveal(result) {
     finish();
   }
 }
+
+async function applyRaceRules(result, eventId) {
+  if (!result) throw new Error("Результат жеребьёвки не найден.");
+
+  const tracks = resultValues(result.track).slice(0, 2);
+  const classes = resultValues(result.car_class).slice(0, 2);
+  if (tracks.length < 2 || classes.length < 2) {
+    throw new Error("В результате жеребьёвки не хватает данных для двух гонок.");
+  }
+
+  const findOption = (category, id) =>
+    categories.find(option => option.category === category && String(option.id) === String(id));
+
+  const isNascarClass = id =>
+    String(findOption("car_class", id)?.label || "").toLowerCase().includes("stock car pro");
+
+  const isDaytonaTrack = id =>
+    String(findOption("track", id)?.label || "").toLowerCase().includes("daytona");
+
+  const nascarOption = categories.find(option =>
+    option.category === "car_class" &&
+    String(option.label || "").toLowerCase().includes("stock car pro")
+  );
+  const daytonaOption = categories.find(option =>
+    option.category === "track" &&
+    String(option.label || "").toLowerCase().includes("daytona")
+  );
+
+  if (!nascarOption || !daytonaOption) {
+    throw new Error("Не найдены варианты Stock Car Pro (NASCAR) и/или Daytona (NASCAR) в настройках.");
+  }
+
+  const { data: votes, error: votesError } = await sb
+    .from("votes")
+    .select("selections")
+    .eq("event_id", eventId);
+
+  if (votesError) throw votesError;
+
+  const weights = { track: new Map(), car_class: new Map() };
+  (votes || []).forEach(vote => {
+    for (const category of ["track", "car_class"]) {
+      const raw = vote.selections?.[category];
+      const picks = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+      picks.forEach(id => {
+        const key = String(id);
+        weights[category].set(key, (weights[category].get(key) || 0) + 1);
+      });
+    }
+  });
+
+  const pickAlternative = (category, predicate) => {
+    const pool = categories.filter(option =>
+      option.category === category && option.active && predicate(option)
+    );
+    if (!pool.length) {
+      throw new Error("Нет активных альтернатив для категории: " + (labels[category] || category));
+    }
+
+    const weighted = pool
+      .map(option => ({ option, weight: weights[category].get(String(option.id)) || 0 }))
+      .filter(item => item.weight > 0);
+    const total = weighted.reduce((sum, item) => sum + item.weight, 0);
+
+    if (total > 0) {
+      let ticket = Math.random() * total;
+      for (const item of weighted) {
+        ticket -= item.weight;
+        if (ticket < 0) return String(item.option.id);
+      }
+      return String(weighted[weighted.length - 1].option.id);
+    }
+
+    return String(pool[Math.floor(Math.random() * pool.length)].id);
+  };
+
+  const forcedRace1 = isDaytonaTrack(tracks[0]) || isNascarClass(classes[0]);
+  const forcedRace2 = isDaytonaTrack(tracks[1]) || isNascarClass(classes[1]);
+
+  if (forcedRace1) {
+    tracks[0] = String(daytonaOption.id);
+    classes[0] = String(nascarOption.id);
+  }
+  if (forcedRace2) {
+    tracks[1] = String(daytonaOption.id);
+    classes[1] = String(nascarOption.id);
+  }
+
+  if (forcedRace1 && forcedRace2) {
+    // Both races became NASCAR; keep Race 1 as NASCAR and make Race 2 a different combo.
+    if (isNascarClass(classes[1])) {
+      classes[1] = pickAlternative("car_class", option =>
+        !String(option.label || "").toLowerCase().includes("stock car pro")
+      );
+    }
+    if (isDaytonaTrack(tracks[1])) {
+      tracks[1] = pickAlternative("track", option =>
+        !String(option.label || "").toLowerCase().includes("daytona")
+      );
+    }
+  } else if (!forcedRace1 && !forcedRace2 && String(classes[0]) === String(classes[1])) {
+    classes[1] = pickAlternative("car_class", option =>
+      String(option.id) !== String(classes[0])
+    );
+    if (isNascarClass(classes[1])) tracks[1] = String(daytonaOption.id);
+  }
+
+  if (String(classes[0]) === String(classes[1])) {
+    throw new Error("Не удалось подобрать разные классы для двух гонок. Проверь активные классы автомобилей.");
+  }
+
+  return { ...result, track: tracks, car_class: classes };
+}
+
 $("draw").onclick = async () => {
   if (!currentEvent || !isAdmin) return;
 
@@ -1300,6 +1414,23 @@ $("draw").onclick = async () => {
   }
 
   await init();
+
+  try {
+    const adjustedResult = await applyRaceRules(currentEvent?.result, currentEvent.id);
+    const { error: saveRulesError } = await sb
+      .from("events")
+      .update({ result: adjustedResult })
+      .eq("id", currentEvent.id);
+
+    if (saveRulesError) throw saveRulesError;
+
+    currentEvent.result = adjustedResult;
+    await loadResult();
+  } catch (ruleError) {
+    console.error("Race rules error:", ruleError);
+    showNotice("Не удалось применить новые правила: " + (ruleError.message || "неизвестная ошибка"));
+  }
+
   await playDrawReveal(currentEvent?.result);
   tab("result");
 
