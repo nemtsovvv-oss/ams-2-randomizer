@@ -281,13 +281,11 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
      </div>
      <button class="btn" id="logout">Выйти</button>
     </div>
-    <div class="field">
-     <label>Название гоночного вечера <span class="hint">· сохраняется автоматически</span></label>
-     <input id="event-name" maxlength="80">
-    </div>
+    <div class="hint" id="admin-event-summary">Текущий гоночный вечер</div>
     <div class="actions" id="admin-primary-actions">
      <button class="btn" id="toggle-event">Закрыть голосование</button>
      <button class="btn primary" id="draw">Провести жеребьёвку</button>
+     <button class="btn danger" id="finish-event">Завершить вечер</button>
     </div>
    </div>
 
