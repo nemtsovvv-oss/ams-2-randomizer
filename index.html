@@ -584,69 +584,6 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
 }
 
 
-/* Night circuit atmosphere — layered track graphics */
-html{background:#070a0f}
-body{
- position:relative;
- isolation:isolate;
- overflow-x:hidden;
- background:
-  radial-gradient(ellipse 760px 520px at 78% 9%,#263e4c88 0%,transparent 68%),
-  radial-gradient(ellipse 560px 680px at 4% 54%,#142b38a8 0%,transparent 70%),
-  radial-gradient(ellipse 620px 520px at 100% 86%,#44251e55 0%,transparent 72%),
-  linear-gradient(180deg,#0c131a 0%,#080d13 48%,#070a0f 100%);
-}
-body:before{
- content:"";
- position:fixed;
- inset:0;
- z-index:-1;
- pointer-events:none;
- opacity:.78;
- background-image:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 900' fill='none'%3E%3Cpath d='M1320 70H1030c-90 0-145 48-145 122v55c0 57-36 92-92 92H700c-75 0-112 43-112 111v76c0 64-42 103-106 103H365c-83 0-130 47-130 127v170' stroke='%23b9f36b' stroke-opacity='.22' stroke-width='2'/%3E%3Cpath d='M1320 91H1040c-77 0-124 41-124 103v54c0 70-45 112-112 112H706c-57 0-87 33-87 90v76c0 78-52 124-126 124H365c-66 0-103 37-103 105v170' stroke='%23a9c0ce' stroke-opacity='.12' stroke-width='18'/%3E%3Cpath d='M1320 91H1040c-77 0-124 41-124 103v54c0 70-45 112-112 112H706c-57 0-87 33-87 90v76c0 78-52 124-126 124H365c-66 0-103 37-103 105v170' stroke='%23070a0f' stroke-opacity='.9' stroke-width='12'/%3E%3Cpath d='M1320 70H1030c-90 0-145 48-145 122v55c0 57-36 92-92 92H700c-75 0-112 43-112 111v76c0 64-42 103-106 103H365c-83 0-130 47-130 127v170' stroke='%23b9f36b' stroke-opacity='.5' stroke-width='1.5' stroke-dasharray='5 12'/%3E%3C/svg%3E"),
-  repeating-linear-gradient(125deg,transparent 0 155px,#dce8ef09 156px,transparent 158px 310px),
-  radial-gradient(circle at 50% 50%,#ffffff08 1px,transparent 1.5px);
- background-size:min(100vw,1200px) auto,auto,5px 5px;
- background-position:right 5% top 0,center,center;
- background-repeat:no-repeat,repeat,repeat;
- mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%);
-}
-body:after{
- content:"";
- position:fixed;
- z-index:-1;
- pointer-events:none;
- top:0;
- right:0;
- width:min(34vw,390px);
- height:100vh;
- opacity:.2;
- background:
-  linear-gradient(135deg,transparent 0 38%,#b9f36b 38.2% 39%,transparent 39.2%),
-  repeating-conic-gradient(#dce5eb 0% 25%,transparent 0% 50%) 0 0/18px 18px;
- clip-path:polygon(100% 0,100% 100%,72% 100%,0 0);
- mask-image:linear-gradient(180deg,#000,transparent 72%);
-}
-@media(max-width:760px){
- body{
-  background:
-   radial-gradient(ellipse 540px 390px at 76% 5%,#263e4c70 0%,transparent 70%),
-   radial-gradient(ellipse 430px 560px at 0% 55%,#142b3870 0%,transparent 72%),
-   linear-gradient(180deg,#0c131a 0%,#080d13 48%,#070a0f 100%);
- }
- body:before{
-  opacity:.52;
-  background-size:780px auto,auto,5px 5px;
-  background-position:right -300px top 40px,center,center;
- }
- body:after{width:150px;opacity:.12}
-}
-@media(prefers-reduced-motion:no-preference){
- body:before{animation:trackAtmosphere 24s ease-in-out infinite alternate}
-}
-@keyframes trackAtmosphere{from{transform:translate3d(0,0,0)}to{transform:translate3d(-12px,8px,0)}}
-@media(prefers-reduced-motion:reduce){body:before{animation:none}}
 
 </style>
 </head>
