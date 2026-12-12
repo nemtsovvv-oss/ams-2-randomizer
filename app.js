@@ -1259,99 +1259,152 @@ $("toggle-event").onclick = async () => {
 async function playDrawReveal(result) {
   const overlay = document.createElement("div");
   overlay.className = "draw-overlay";
-  overlay.innerHTML =
-    '<div class="draw-stage draw-drum-stage">' +
-      '<div class="draw-kicker">AMS2 / RACE NIGHT</div>' +
-      '<div class="draw-heading">Выбор конфигурации</div>' +
-      '<div class="draw-subtitle" id="draw-status">Готовим первый розыгрыш…</div>' +
-      '<div class="draw-drum-window" id="draw-drum-window"><div class="draw-drum-list" id="draw-drum-list"></div><div class="draw-drum-selection"></div></div>' +
-      '<div class="draw-picked" id="draw-picked">Определяем конфигурацию гонок</div>' +
-      '<div class="draw-footer"><div class="draw-progress"><span></span></div><button class="draw-skip" type="button">Пропустить</button></div>' +
-    '</div>';
+  overlay.innerHTML = `
+    <section class="draw-cinema" role="dialog" aria-modal="true" aria-label="Жеребьёвка AMS2">
+      <div class="draw-cinema-top">
+        <div class="draw-brand"><span class="draw-brand-mark">A</span><span>AMS2 <i>/</i> RACE NIGHT</span></div>
+        <div class="draw-live"><span></span> LIVE DRAW</div>
+      </div>
+      <div class="draw-cinema-heading">Определяем конфигурации</div>
+      <div class="draw-cinema-subtitle" id="draw-status">Подготавливаем стартовую решётку</div>
+      <div class="draw-race-tabs">
+        <div class="draw-race-tab is-active" id="draw-race-tab-0"><small>RACE 01</small><strong>Первая гонка</strong><span>В процессе</span></div>
+        <div class="draw-race-tab" id="draw-race-tab-1"><small>RACE 02</small><strong>Вторая гонка</strong><span>Ожидание</span></div>
+      </div>
+      <div class="draw-machine">
+        <div class="draw-machine-label" id="draw-category">ТРАССА</div>
+        <div class="draw-drum-window" id="draw-drum-window">
+          <div class="draw-drum-list" id="draw-drum-list"></div>
+          <div class="draw-drum-selection"></div>
+          <div class="draw-drum-edge draw-drum-edge-left"></div>
+          <div class="draw-drum-edge draw-drum-edge-right"></div>
+        </div>
+        <div class="draw-machine-caption" id="draw-picked">Сейчас узнаем, где пройдёт первая гонка</div>
+      </div>
+      <div class="draw-summary">
+        <div class="draw-summary-head"><span>СОБРАННЫЕ КОНФИГУРАЦИИ</span><span id="draw-count">0 / 10</span></div>
+        <div class="draw-summary-grid">
+          <article class="draw-summary-card" id="draw-summary-0"><div class="draw-summary-title"><b>01</b><span>ПЕРВАЯ ГОНКА</span></div><div class="draw-summary-empty">Ожидает результатов</div></article>
+          <article class="draw-summary-card" id="draw-summary-1"><div class="draw-summary-title"><b>02</b><span>ВТОРАЯ ГОНКА</span></div><div class="draw-summary-empty">Ожидает результатов</div></article>
+        </div>
+      </div>
+      <div class="draw-cinema-footer">
+        <div class="draw-progress"><span></span></div>
+        <button class="draw-skip" type="button">Пропустить анимацию <b>→</b></button>
+      </div>
+    </section>`;
   document.body.appendChild(overlay);
 
   let finished = false;
-  const finish = () => { if (!finished) { finished = true; overlay.remove(); } };
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    overlay.classList.add("is-closing");
+    setTimeout(() => overlay.remove(), 260);
+  };
   overlay.querySelector(".draw-skip").onclick = finish;
 
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const drumWindow = overlay.querySelector("#draw-drum-window");
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const drumList = overlay.querySelector("#draw-drum-list");
   const picked = overlay.querySelector("#draw-picked");
   const progress = overlay.querySelector(".draw-progress span");
-  const rowHeight = 54;
+  const rowHeight = 64;
   const total = categoryOrder.length * 2;
   let completed = 0;
+  const raceData = [ {}, {} ];
+
+  const renderSummary = race => {
+    const card = overlay.querySelector("#draw-summary-" + race);
+    const rows = categoryOrder.filter(cat => raceData[race][cat]).map(cat =>
+      `<div class="draw-summary-row"><span>${escapeHtml(labels[cat] || cat)}</span><strong>${escapeHtml(raceData[race][cat])}</strong></div>`
+    ).join("");
+    card.innerHTML = `<div class="draw-summary-title"><b>0${race + 1}</b><span>${race === 0 ? "ПЕРВАЯ ГОНКА" : "ВТОРАЯ ГОНКА"}</span></div>${rows || '<div class="draw-summary-empty">Ожидает результатов</div>'}`;
+    card.classList.toggle("has-results", Boolean(rows));
+  };
+
+  await delay(reduced ? 20 : 650);
 
   for (let race = 0; race < 2 && !finished; race++) {
+    overlay.querySelectorAll(".draw-race-tab").forEach((tab, index) => {
+      tab.classList.toggle("is-active", index === race);
+      if (index < race) {
+        tab.classList.add("is-complete");
+        tab.querySelector("span").textContent = "Готово";
+      }
+    });
+    overlay.querySelector("#draw-status").textContent = race === 0
+      ? "Первая гонка · собираем конфигурацию"
+      : "Первая гонка определена · начинаем вторую";
+
     for (const cat of categoryOrder) {
       if (finished) break;
-      const chosen = resultValues(result && result[cat]);
-      const finalId = chosen[race] !== undefined ? chosen[race] : chosen[0];
+      const values = resultValues(result?.[cat]);
+      const finalId = values[race] !== undefined ? values[race] : values[0];
       const finalLabel = finalId !== undefined ? optionLabel(finalId) : "—";
-      overlay.querySelector("#draw-status").textContent =
-        "ГОНКА 0" + (race + 1) + " · " + (labels[cat] || cat).toUpperCase();
-
-      if (cat === "track") {
-        drumWindow.classList.remove("is-hidden");
-        picked.textContent = "Выбираем трассу…";
-
-        const pool = (Array.isArray(categories) ? categories : [])
-          .filter(item => item && item.category === "track" && item.active)
-          .map(item => ({ id: String(item.id), label: String(item.label || "") }))
-          .filter(item => item.label);
-        if (!pool.some(item => item.id === String(finalId))) {
-          pool.push({ id: String(finalId), label: finalLabel });
-        }
-        if (!pool.length) pool.push({ id: String(finalId), label: finalLabel });
-
-        const winnerIndex = Math.max(0, pool.findIndex(item => item.id === String(finalId)));
-        const sequence = Array.from({ length: 9 }, () => pool).flat();
-        drumList.innerHTML = sequence.map(item =>
-          '<div class="draw-drum-item">' + escapeHtml(item.label) + '</div>'
-        ).join("");
-
-        // Start with the selected row centered so the picker remains readable
-        // even when motion is reduced or CSS animation is unavailable.
-        const targetIndex = pool.length * 7 + winnerIndex;
-        const targetY = targetIndex * rowHeight - rowHeight;
-        drumList.style.transition = "none";
-        drumList.style.transform = "translate3d(0,-" + targetY + "px,0)";
-        const rows = drumList.children;
-        if (rows[targetIndex]) rows[targetIndex].classList.add("is-winner");
-        void drumList.offsetHeight;
-
-        if (!reduced && pool.length > 1) {
-          const startY = (pool.length * 2 + winnerIndex) * rowHeight - rowHeight;
-          drumList.style.transform = "translate3d(0,-" + startY + "px,0)";
-          void drumList.offsetHeight;
-          await delay(50);
-          drumList.style.transition = "transform 2800ms cubic-bezier(.12,.72,.12,1)";
-          drumList.style.transform = "translate3d(0,-" + targetY + "px,0)";
-          await delay(2850);
-        }
-        if (finished) break;
-        picked.textContent = finalLabel;
-        picked.classList.add("is-revealed");
-      } else {
-        drumWindow.classList.add("is-hidden");
-        picked.classList.remove("is-revealed");
-        picked.textContent = finalLabel;
-        await delay(180);
+      const pool = categories
+        .filter(item => item && item.category === cat && item.active)
+        .map(item => ({ id: String(item.id), label: String(item.label || "") }))
+        .filter(item => item.label);
+      if (!pool.some(item => item.id === String(finalId))) {
+        pool.push({ id: String(finalId), label: finalLabel });
       }
+      if (!pool.length) pool.push({ id: String(finalId), label: finalLabel });
+
+      overlay.querySelector("#draw-category").textContent = (labels[cat] || cat).toUpperCase();
+      overlay.querySelector("#draw-status").textContent = `ГОНКА 0${race + 1} · ${(labels[cat] || cat).toUpperCase()}`;
+      picked.classList.remove("is-revealed");
+      picked.textContent = cat === "track" ? "Выбираем трассу…" : "Определяем вариант…";
+
+      const winnerIndex = Math.max(0, pool.findIndex(item => item.id === String(finalId)));
+      const sequence = Array.from({ length: 9 }, () => pool).flat();
+      drumList.innerHTML = sequence.map((item, index) =>
+        `<div class="draw-drum-item" data-row="${index}">${escapeHtml(item.label)}</div>`
+      ).join("");
+      const startIndex = pool.length * 2 + Math.floor(Math.random() * pool.length);
+      const targetIndex = pool.length * 7 + winnerIndex;
+      const startY = startIndex * rowHeight - rowHeight;
+      const targetY = targetIndex * rowHeight - rowHeight;
+      drumList.style.transition = "none";
+      drumList.style.transform = `translate3d(0,-${startY}px,0)`;
+      void drumList.offsetHeight;
+
+      if (!reduced) {
+        await delay(100);
+        drumList.style.transition = `transform ${cat === "track" ? 2850 : 1850}ms cubic-bezier(.08,.78,.12,1)`;
+        drumList.style.transform = `translate3d(0,-${targetY}px,0)`;
+        await delay(cat === "track" ? 2950 : 1950);
+      } else {
+        drumList.style.transform = `translate3d(0,-${targetY}px,0)`;
+        await delay(60);
+      }
+      if (finished) break;
+
+      const winnerRow = drumList.children[targetIndex];
+      if (winnerRow) winnerRow.classList.add("is-winner");
+      picked.textContent = finalLabel;
+      picked.classList.add("is-revealed");
+      raceData[race][cat] = finalLabel;
+      renderSummary(race);
 
       completed++;
       progress.style.width = (completed / total * 100) + "%";
-      await delay(180);
+      overlay.querySelector("#draw-count").textContent = `${completed} / ${total}`;
+      await delay(reduced ? 20 : (cat === "track" ? 500 : 320));
     }
   }
 
   if (!finished) {
-    drumWindow.classList.add("is-hidden");
-    overlay.querySelector("#draw-status").textContent = "ЖЕРЕБЬЁВКА ЗАВЕРШЕНА";
-    picked.textContent = "Конфигурации обеих гонок определены";
-    await delay(700);
+    overlay.querySelectorAll(".draw-race-tab").forEach(tab => {
+      tab.classList.remove("is-active");
+      tab.classList.add("is-complete");
+      tab.querySelector("span").textContent = "Готово";
+    });
+    overlay.querySelector("#draw-category").textContent = "ЖЕРЕБЬЁВКА ЗАВЕРШЕНА";
+    overlay.querySelector("#draw-status").textContent = "Обе стартовые решётки готовы";
+    picked.textContent = "Время выходить на трассу";
+    picked.classList.add("is-revealed");
+    await delay(reduced ? 80 : 1450);
     finish();
   }
 }
