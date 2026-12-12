@@ -470,6 +470,18 @@ function installExtraStyles() {
 }
 
 function applyEventView() {
+  const waitingForEvent = !currentEvent;
+  const waiting = $("vote-waiting");
+  const activeContent = $("vote-active-content");
+  if (waiting) waiting.classList.toggle("hidden", !waitingForEvent);
+  if (activeContent) activeContent.classList.toggle("hidden", waitingForEvent);
+
+  if (waitingForEvent) {
+    $("event-title").textContent = "Следующий гоночный вечер";
+    $("event-state").textContent = "Ожидание нового события";
+    $("vote-count").textContent = "Пока нет голосования";
+  }
+
   const publicResultsOnly = Boolean(currentEvent?.result) && !isAdmin;
 
   document.querySelectorAll(".tab").forEach(button => {
