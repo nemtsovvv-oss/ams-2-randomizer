@@ -1318,7 +1318,6 @@ async function playDrawReveal(result) {
   const drumList = overlay.querySelector("#draw-drum-list");
   const picked = overlay.querySelector("#draw-picked");
   const progress = overlay.querySelector(".draw-progress span");
-  const rowHeight = 64;
   const total = categoryOrder.length * 2;
   let completed = 0;
   const raceData = [ {}, {} ];
@@ -1370,10 +1369,18 @@ async function playDrawReveal(result) {
       drumList.innerHTML = sequence.map((item, index) =>
         `<div class="draw-drum-item" data-row="${index}">${escapeHtml(item.label)}</div>`
       ).join("");
+
+      // Measure the actual responsive row and selection window. On phones the
+      // CSS uses 58px rows, while desktop uses 64px; a hard-coded 64px made
+      // the highlighted drum item drift away from the saved result.
+      const rowHeight = drumList.firstElementChild?.getBoundingClientRect().height || 64;
+      const selection = overlay.querySelector(".draw-drum-selection");
+      const selectionCenter = selection.offsetTop + selection.offsetHeight / 2;
+      const rowOffset = rowHeight / 2 - selectionCenter;
       const startIndex = pool.length * 2 + Math.floor(Math.random() * pool.length);
       const targetIndex = pool.length * 7 + winnerIndex;
-      const startY = startIndex * rowHeight - rowHeight;
-      const targetY = targetIndex * rowHeight - rowHeight;
+      const startY = startIndex * rowHeight + rowOffset;
+      const targetY = targetIndex * rowHeight + rowOffset;
       drumList.style.transition = "none";
       drumList.style.transform = `translate3d(0,-${startY}px,0)`;
       void drumList.offsetHeight;
