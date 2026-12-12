@@ -392,6 +392,11 @@ function installExtraStyles() {
       flex:0 0 auto;
       font-size:12px;
     }
+    .event-history-actions{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap}
+    .event-form{display:grid;gap:9px}
+    .event-form-label{font-size:12px;font-weight:750;color:var(--muted);margin-top:5px}
+    .event-form input{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1720;color:var(--text);font:inherit}
+    .event-form input[type=date]{color-scheme:dark}
 
     .stats-bar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
     .stats-bar-card{min-width:0;padding:11px;border:1px solid var(--line);border-radius:11px;background:#0d1720}
@@ -2243,19 +2248,22 @@ async function loadHistory() {
           <strong>${escapeHtml(event.title)}</strong>
           <small>
             ${event.result ? escapeHtml(trackNames) : "Без результата"}
-            · ${new Date(event.created_at).toLocaleDateString("ru-RU")}
+            · ${new Date(event.created_at).toLocaleDateString("ru-RU", {timeZone:"Asia/Almaty"})}
           </small>
         </div>
         ${isAdmin ? `
-          <button
-            class="btn danger"
-            data-delete-event="${event.id}"
-          >Удалить</button>
+          <div class="event-history-actions">
+            <button class="btn" data-rename-event="${event.id}">Переименовать</button>
+            <button class="btn danger" data-delete-event="${event.id}">Удалить</button>
+          </div>
         ` : ""}
       </div>
     `;
   }).join("") || '<div class="muted">История пока пуста</div>';
 
+  document.querySelectorAll("[data-rename-event]").forEach(button => {
+    button.onclick = () => renameArchivedEvent(button.dataset.renameEvent);
+  });
   document.querySelectorAll("[data-delete-event]").forEach(button => {
     button.onclick = () => deleteArchivedEvent(button.dataset.deleteEvent);
   });
