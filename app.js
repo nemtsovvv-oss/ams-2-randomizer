@@ -1440,17 +1440,19 @@ async function applyRaceRules(result, eventId) {
   const isNascarClass = id =>
     String(findOption("car_class", id)?.label || "").toLowerCase().includes("stock car pro");
 
-  const isDaytonaTrack = id =>
-    String(findOption("track", id)?.label || "").toLowerCase().includes("daytona");
+  const isNascarDaytonaTrack = id => {
+    const label = String(findOption("track", id)?.label || "").toLowerCase();
+    return label.includes("daytona") && label.includes("nascar");
+  };
 
   const nascarOption = categories.find(option =>
     option.category === "car_class" &&
     String(option.label || "").toLowerCase().includes("stock car pro")
   );
-  const daytonaOption = categories.find(option =>
-    option.category === "track" &&
-    String(option.label || "").toLowerCase().includes("daytona")
-  );
+  const daytonaOption = categories.find(option => {
+    const label = String(option.label || "").toLowerCase();
+    return option.category === "track" && label.includes("daytona") && label.includes("nascar");
+  });
 
   if (!nascarOption || !daytonaOption) {
     throw new Error("Не найдены варианты Stock Car Pro (NASCAR) и/или Daytona (NASCAR) в настройках.");
@@ -1500,8 +1502,8 @@ async function applyRaceRules(result, eventId) {
     return String(pool[Math.floor(Math.random() * pool.length)].id);
   };
 
-  const forcedRace1 = isDaytonaTrack(tracks[0]) || isNascarClass(classes[0]);
-  const forcedRace2 = isDaytonaTrack(tracks[1]) || isNascarClass(classes[1]);
+  const forcedRace1 = isNascarDaytonaTrack(tracks[0]) || isNascarClass(classes[0]);
+  const forcedRace2 = isNascarDaytonaTrack(tracks[1]) || isNascarClass(classes[1]);
 
   if (forcedRace1) {
     tracks[0] = String(daytonaOption.id);
@@ -1519,10 +1521,11 @@ async function applyRaceRules(result, eventId) {
         !String(option.label || "").toLowerCase().includes("stock car pro")
       );
     }
-    if (isDaytonaTrack(tracks[1])) {
-      tracks[1] = pickAlternative("track", option =>
-        !String(option.label || "").toLowerCase().includes("daytona")
-      );
+    if (isNascarDaytonaTrack(tracks[1])) {
+      tracks[1] = pickAlternative("track", option => {
+        const label = String(option.label || "").toLowerCase();
+        return !(label.includes("daytona") && label.includes("nascar"));
+      });
     }
   } else if (!forcedRace1 && !forcedRace2 && String(classes[0]) === String(classes[1])) {
     classes[1] = pickAlternative("car_class", option =>
