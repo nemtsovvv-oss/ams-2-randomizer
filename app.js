@@ -2122,17 +2122,39 @@ async function loadResult() {
         const damageName = optionLabel(damage[index] ?? damage[0] ?? "—");
         const record = getBestRecord(trackName);
 
+        const gt3 = isGT3Class(classes[index] ?? classes[0]);
         return `
-          <div class="panel">
-            <div class="eyebrow">RACE ${index + 1}</div>
-            <h2>${escapeHtml(trackName)}</h2>
-            <p>Класс: <strong>${escapeHtml(carClass)}</strong></p>
-            <p>Погода: <strong>${escapeHtml(weatherName)}</strong></p>
-            <p>Время суток: <strong>${escapeHtml(timeName)}</strong></p>
-            <p>Повреждения: <strong>${escapeHtml(damageName)}</strong></p>
+          <article class="race-result-card">
+            <div class="race-result-topline">
+              <div class="race-result-number">0${index + 1}</div>
+              <div class="race-result-kicker">RACE NIGHT <span>/</span> ${index === 0 ? "FIRST GRID" : "SECOND GRID"}</div>
+              <div class="race-result-index">0${index + 1} <span>—</span> 02</div>
+            </div>
 
-            ${isGT3Class(classes[index] ?? classes[0]) ? `
-              <div class="record-highlight">
+            <div class="race-result-track-label">ТРАССА</div>
+            <h2 class="race-result-track">${escapeHtml(trackName)}</h2>
+            <div class="race-result-class-row">
+              <span class="race-result-class-label">КЛАСС АВТОМОБИЛЕЙ</span>
+              <span class="race-result-class ${gt3 ? "is-gt3" : ""}">${escapeHtml(carClass)}</span>
+            </div>
+
+            <div class="race-result-specs">
+              <div class="race-result-spec">
+                <span class="race-result-spec-icon">◷</span>
+                <span class="race-result-spec-copy"><small>ПОГОДА</small><strong>${escapeHtml(weatherName)}</strong></span>
+              </div>
+              <div class="race-result-spec">
+                <span class="race-result-spec-icon">☼</span>
+                <span class="race-result-spec-copy"><small>ВРЕМЯ СУТОК</small><strong>${escapeHtml(timeName)}</strong></span>
+              </div>
+              <div class="race-result-spec">
+                <span class="race-result-spec-icon">⌁</span>
+                <span class="race-result-spec-copy"><small>ПОВРЕЖДЕНИЯ</small><strong>${escapeHtml(damageName)}</strong></span>
+              </div>
+            </div>
+
+            ${gt3 ? `
+              <div class="record-highlight race-result-record">
                 <div class="record-label">ЛУЧШИЙ КРУГ GT3</div>
                 ${record ? `
                   <div class="record-line">
@@ -2151,7 +2173,7 @@ async function loadResult() {
                 `}
               </div>
             ` : ""}
-          </div>
+          </article>
         `;
       }).join("")}
     </div>
