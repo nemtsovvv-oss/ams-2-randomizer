@@ -424,6 +424,67 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
  .site-header .tab.active:hover{background:linear-gradient(110deg,#b9f36b24,#b9f36b0c)}
 }
 
+
+/* Navigation usability fix: predictable grid, readable labels, no overflow */
+.site-header .tabs{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ align-items:stretch;
+ gap:6px;
+ padding:6px;
+}
+.site-header .tab{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:0;
+ min-width:0;
+ min-height:48px;
+ padding:10px 12px;
+ white-space:normal;
+ text-align:center;
+ line-height:1.25;
+ overflow-wrap:anywhere;
+ word-break:normal;
+}
+.site-header .tab-index{display:none}
+.site-header .tab>span:last-child{
+ display:block;
+ min-width:0;
+ max-width:100%;
+ white-space:normal;
+ overflow-wrap:anywhere;
+}
+.site-header .tab.active{
+ position:relative;
+ border-color:#b9f36b65;
+ background:#b9f36b18;
+ color:#f4f8fa;
+ box-shadow:inset 0 0 0 1px #b9f36b12;
+}
+.site-header .tab.active:after{
+ content:"";
+ position:absolute;
+ left:50%;
+ bottom:5px;
+ width:16px;
+ height:2px;
+ border-radius:2px;
+ background:var(--accent);
+ transform:translateX(-50%);
+}
+@media(max-width:760px){
+ .site-header .tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:7px}
+ .site-header .tab{min-height:48px;padding:10px 8px;font-size:12px}
+ .site-header .tab[data-tab="admin"],
+ .site-header .tab[data-tab="gt3-admin"]{grid-column:1/-1}
+}
+@media(max-width:420px){
+ .site-header .tab{min-height:46px;padding:9px 7px;font-size:11px;letter-spacing:0}
+ .site-header .tab[data-tab="admin"],
+ .site-header .tab[data-tab="gt3-admin"]{grid-column:1/-1}
+}
+
 </style>
 </head>
 <body>
