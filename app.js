@@ -486,13 +486,10 @@ function applyEventView() {
 
   document.querySelectorAll(".tab").forEach(button => {
     const name = button.dataset.tab;
-
-    button.classList.toggle(
-      "hidden",
-      (publicResultsOnly && name === "vote") ||
-      (name === "gt3-admin" && !isAdmin)
-    );
+    button.classList.toggle("hidden", name === "gt3-admin" && !isAdmin);
   });
+  const adminToolsNav = $("admin-tools-nav");
+  if (adminToolsNav) adminToolsNav.classList.toggle("hidden", !isAdmin);
 
   if (publicResultsOnly) {
     $("vote").classList.add("hidden");
