@@ -159,37 +159,7 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
    Do not let the generic hover reset suppress its live vote-progress glow. */
 @media(hover:none){#vote-categories .vote-category-panel:hover.vote-progress-one{box-shadow:inset 0 0 0 1px #ffb36a88,0 0 5px 1px #ff9a3d99,0 0 13px 3px #ff8a3066,0 0 23px 6px #ff7b2633!important}#vote-categories .vote-category-panel:hover.vote-progress-two{box-shadow:inset 0 0 0 1px #b0ffb988,0 0 5px 1px #76e08b99,0 0 14px 3px #4fe87977,0 0 25px 6px #39df6b44!important}}
 
-/* === NEW YEAR THEME — remove this block and the body class to disable === */
-/* Taller, rounded snow caps sit directly on the card's top edge; the lower snow edge meets the card border. */
-body.new-year-mode #vote-categories .vote-category-panel{overflow:visible}
-body.new-year-mode #vote-categories .vote-category-panel:before{
-  content:"";position:absolute;z-index:5;pointer-events:none;
-  left:0;right:0;top:auto;bottom:calc(100% - 1px);height:38px;
-  background:linear-gradient(180deg,#fff 0%,#f5fbff 48%,#d9e9f1 82%,#a9c2ce 100%);
-  filter:drop-shadow(0 2px 1px #0008);
-  -webkit-mask-repeat:no-repeat;-webkit-mask-size:100% 100%;
-  mask-repeat:no-repeat;mask-size:100% 100%;
-}
-body.new-year-mode #vote-categories [data-vote-category="track"]:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2029%204%2010%2011%2010%20C16%2010%2017%203%2022%204%20C27%205%2027%2014%2032%2013%20C37%2012%2038%202%2044%203%20C50%204%2050%2013%2055%2012%20C60%2011%2061%201%2067%203%20C73%205%2072%2014%2078%2013%20C84%2012%2084%205%2090%206%20C96%207%2099%2020%20100%2040%20Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2029%204%2010%2011%2010%20C16%2010%2017%203%2022%204%20C27%205%2027%2014%2032%2013%20C37%2012%2038%202%2044%203%20C50%204%2050%2013%2055%2012%20C60%2011%2061%201%2067%203%20C73%205%2072%2014%2078%2013%20C84%2012%2084%205%2090%206%20C96%207%2099%2020%20100%2040%20Z'/%3E%3C/svg%3E")}
-body.new-year-mode #vote-categories [data-vote-category="car_class"]:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2027%205%209%2012%2010%20C18%2011%2018%2017%2024%2016%20C30%2015%2029%203%2036%203%20C43%203%2043%2014%2049%2014%20C55%2014%2056%205%2062%205%20C68%205%2068%2015%2074%2014%20C80%2013%2080%204%2086%205%20C93%206%2098%2022%20100%2040%20Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2027%205%209%2012%2010%20C18%2011%2018%2017%2024%2016%20C30%2015%2029%203%2036%203%20C43%203%2043%2014%2049%2014%20C55%2014%2056%205%2062%205%20C68%205%2068%2015%2074%2014%20C80%2013%2080%204%2086%205%20C93%206%2098%2022%20100%2040%20Z'/%3E%3C/svg%3E")}
-body.new-year-mode #vote-categories [data-vote-category="weather"]:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2028%204%2012%2011%2011%20C17%2010%2018%203%2024%204%20C30%205%2029%2014%2035%2014%20C41%2014%2042%202%2048%202%20C54%202%2055%2012%2061%2012%20C67%2012%2067%205%2073%205%20C79%205%2079%2015%2085%2014%20C91%2013%2096%2018%20100%2040%20Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2028%204%2012%2011%2011%20C17%2010%2018%203%2024%204%20C30%205%2029%2014%2035%2014%20C41%2014%2042%202%2048%202%20C54%202%2055%2012%2061%2012%20C67%2012%2067%205%2073%205%20C79%205%2079%2015%2085%2014%20C91%2013%2096%2018%20100%2040%20Z'/%3E%3C/svg%3E")}
-body.new-year-mode #vote-categories [data-vote-category="time_of_day"]:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2029%204%209%2011%2010%20C17%2011%2018%2017%2024%2016%20C30%2015%2030%203%2036%203%20C42%203%2043%2012%2049%2013%20C55%2014%2056%204%2062%204%20C68%204%2068%2015%2074%2015%20C80%2015%2081%203%2087%204%20C94%205%2098%2021%20100%2040%20Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2029%204%209%2011%2010%20C17%2011%2018%2017%2024%2016%20C30%2015%2030%203%2036%203%20C42%203%2043%2012%2049%2013%20C55%2014%2056%204%2062%204%20C68%204%2068%2015%2074%2015%20C80%2015%2081%203%2087%204%20C94%205%2098%2021%20100%2040%20Z'/%3E%3C/svg%3E")}
-body.new-year-mode #vote-categories [data-vote-category="damage"]:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2028%204%2011%2011%2010%20C18%209%2018%203%2024%204%20C30%205%2029%2015%2035%2014%20C41%2013%2042%204%2048%204%20C54%204%2055%2014%2061%2014%20C67%2014%2067%202%2073%203%20C79%204%2079%2013%2085%2013%20C91%2013%2096%2019%20100%2040%20Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0%2040%20C0%2028%204%2011%2011%2010%20C18%209%2018%203%2024%204%20C30%205%2029%2015%2035%2014%20C41%2013%2042%204%2048%204%20C54%204%2055%2014%2061%2014%20C67%2014%2067%202%2073%203%20C79%204%2079%2013%2085%2013%20C91%2013%2096%2019%20100%2040%20Z'/%3E%3C/svg%3E")}
-body.new-year-mode #vote-categories .vote-category-panel:after{
-  content:"";position:absolute;z-index:6;pointer-events:none;
-  top:-31px;left:12px;right:12px;height:8px;opacity:.72;
-  background:
-    radial-gradient(circle at 8% 50%,#fff 0 1px,transparent 1.8px),
-    radial-gradient(circle at 19% 18%,#fff 0 1.2px,transparent 2px),
-    radial-gradient(circle at 34% 64%,#fff 0 1px,transparent 1.8px),
-    radial-gradient(circle at 53% 28%,#fff 0 1.2px,transparent 2px),
-    radial-gradient(circle at 72% 58%,#fff 0 1px,transparent 1.8px),
-    radial-gradient(circle at 91% 25%,#fff 0 1.2px,transparent 2px);
-  animation:newYearSnowSparkle 4.2s ease-in-out infinite alternate;
-}
-@keyframes newYearSnowSparkle{from{opacity:.3}to{opacity:.85}}
-@media(prefers-reduced-motion:reduce){body.new-year-mode #vote-categories .vote-category-panel:after{animation:none;opacity:.6}}
-/* === END NEW YEAR THEME === */
+
 
 /* Nickname field confirms a non-empty voter name with the same green progress glow. */
 #nickname{transition:border-color .35s ease,box-shadow .35s ease}
@@ -969,7 +939,7 @@ body.vote-confirm-open{overflow:hidden}
 
 </style>
 </head>
-<body class="new-year-mode">
+<body>
 <div class="wrap">
  <header class="site-header">
   <div class="top">
@@ -979,8 +949,8 @@ body.vote-confirm-open{overflow:hidden}
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 20">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.20</strong>
+    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 21">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.21</strong>
     </div>
    </div>
   </div>
