@@ -2383,7 +2383,7 @@ async function loadResult() {
               <span class="race-result-class-label">КЛАСС АВТОМОБИЛЕЙ</span>
               <span class="race-result-class-badge ${classIdentity.tone}">
                 <span class="car-class-emblem ${classIdentity.tone}" aria-hidden="true">${classIdentity.code}</span>
-                <span class="race-result-class-copy"><strong>${escapeHtml(carClass)}</strong><small>${escapeHtml(classIdentity.hint)}</small></span>
+                <span class="race-result-class-copy"><strong>${escapeHtml(carClass)}</strong></span>
               </span>
             </div>
 
