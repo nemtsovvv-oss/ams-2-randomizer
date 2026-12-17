@@ -643,6 +643,12 @@ function voteOptionClass(category, label) {
       ? "damage-off"
       : "damage-on";
   }
+  if (category === "time_of_day") {
+    if (/ноч|night|midnight/.test(name)) return "time-night";
+    if (/утр|рассвет|dawn|sunrise|morning/.test(name)) return "time-morning";
+    if (/день|полдень|day|noon|afternoon/.test(name)) return "time-day";
+    if (/вечер|закат|dusk|sunset|evening/.test(name)) return "time-evening";
+  }
   return "";
 }
 
@@ -661,7 +667,7 @@ function renderVoteCategory(cat, extraClass = "") {
             return `
               <label class="option ${winners.includes(String(option.id)) ? "winning-option" : ""} ${cat === "track" ? "track-option" : ""} ${visual}">
                 <input type="checkbox" name="${cat}" value="${option.id}">
-                <span>${flag ? `<span class="track-flag" aria-hidden="true">${flag}</span>` : ""}${escapeHtml(option.label)}</span>
+                <span class="track-option-content">${flag ? `<span class="track-flag" aria-hidden="true">${flag}</span>` : ""}<span class="track-name">${escapeHtml(option.label)}</span></span>
               </label>
             `;
           }).join("") ||
