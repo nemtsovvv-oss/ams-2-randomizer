@@ -723,16 +723,21 @@ async function loadOptions() {
 
   categoryOrder.forEach(cat => {
     document.querySelectorAll(`input[name="${cat}"]`).forEach(input => {
-      input.addEventListener("change", () => {
+      // The input event fires immediately after the checkbox's checked state changes.
+      // Update the category panel in the same event turn; do not defer the visual update.
+      input.addEventListener("input", () => {
         const checked = document.querySelectorAll(`input[name="${cat}"]:checked`);
 
         if (checked.length > 2) {
           input.checked = false;
           showNotice("Можно выбрать не больше двух вариантов.");
         }
-        // Let the checkbox state settle before measuring and painting the category glow.
-        requestAnimationFrame(() => updateVoteCategoryProgress(cat));
+
+        updateVoteCategoryProgress(cat);
       });
+
+      // Keep change as a fallback for browsers that dispatch it without input.
+      input.addEventListener("change", () => updateVoteCategoryProgress(cat));
     });
     updateVoteCategoryProgress(cat);
   });
