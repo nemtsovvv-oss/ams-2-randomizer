@@ -27,7 +27,7 @@ let isOpen = true;
 let adminLoaded = false;
 let lastStatsLoadedAt = 0;
 let lastRecordsLoadedAt = 0;
-let selectedRecordClass = "GT3";
+let selectedRecordClass = "Все классы";
 const recordClasses = ["Group C (Прототипы)", "Stock Car Pro (NASCAR)", "GT1", "LMP", "GT CLASSICS (Туринги 70-х)", "GT3", "GT4"];
 
 let gt3Races = [];
@@ -418,6 +418,25 @@ function installExtraStyles() {
       font-size:12px;
     }
     .event-history-actions{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap}
+    .records-table tbody tr.record-row{transition:background .16s ease}
+    .records-table tbody tr.record-row-base{background:rgba(255,255,255,.025)}
+    .records-table tbody tr.record-row-alt{background:rgba(76,125,157,.13)}
+    .records-table tbody tr:hover{background:rgba(255,151,62,.12)}
+    .records-table th{color:#9eb2c1;background:rgba(8,17,25,.72)}
+    .records-table td{border-bottom:1px solid rgba(154,181,199,.09)}
+    .records-table .record-track-cell{font-weight:750;color:#e6edf2}
+    .records-table .records-time{font-variant-numeric:tabular-nums;font-weight:850;color:#ffd29b}
+    .record-time-value{display:inline-block;padding:4px 7px;border-radius:7px;background:rgba(255,151,62,.11);border:1px solid rgba(255,151,62,.2);white-space:nowrap}
+    .record-class-chip{display:inline-block;max-width:100%;padding:4px 6px;border-radius:6px;background:rgba(116,163,195,.13);border:1px solid rgba(116,163,195,.2);font-size:10px;line-height:1.25;color:#c5dbea;overflow-wrap:anywhere}
+    .record-history-dropdown{margin-top:16px;border:1px solid var(--line);border-radius:11px;background:rgba(10,20,29,.58);overflow:hidden}
+    .record-history-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;cursor:pointer;list-style:none;font-size:13px;font-weight:800}
+    .record-history-dropdown>summary::-webkit-details-marker{display:none}
+    .record-history-dropdown>summary:after{content:"＋";color:var(--muted);font-size:16px}
+    .record-history-dropdown[open]>summary:after{content:"−"}
+    .record-history-count{margin-left:auto;color:var(--muted);font-size:11px;font-weight:600}
+    .record-history-dropdown-content{padding:0 10px 10px;display:grid;gap:9px}
+    .record-history-dropdown .gt3-history-card{margin:0}
+
     .archived-event-editor{width:min(760px,calc(100vw - 28px));max-height:88vh;overflow:auto}
     .archived-event-form{gap:10px}
     .archived-edit-note{font-size:11px;line-height:1.45;color:var(--muted);padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#0d1720}
@@ -1906,63 +1925,76 @@ function renderGT3Records() {
   const container = $("gt3-records-content");
   if (!container) return;
 
-  const matchesClass = race => normalizeRecordClass(raceClassName(race)) === normalizeRecordClass(selectedRecordClass);
+  const allClasses = selectedRecordClass === "Все классы";
+  const matchesClass = race => allClasses ||
+    normalizeRecordClass(raceClassName(race)) === normalizeRecordClass(selectedRecordClass);
   const classRaces = gt3Races.filter(matchesClass);
-  const bestByTrack = new Map();
+  const bestByTrackAndClass = new Map();
 
   classRaces.forEach(race => {
-    const key = String(race.track_name || "").trim().toLowerCase();
+    const className = raceClassName(race);
+    const key = String(race.track_name || "").trim().toLowerCase() + "::" + normalizeRecordClass(className);
     getRaceLaps(race.id).forEach(lap => {
-      const previous = bestByTrack.get(key);
+      const previous = bestByTrackAndClass.get(key);
       if (!previous || lap.lap_ms < previous.lap_ms) {
-        bestByTrack.set(key, { ...lap, track_name: race.track_name });
+        bestByTrackAndClass.set(key, { ...lap, track_name: race.track_name, class_name: className });
       }
     });
   });
 
-  const bestRecords = [...bestByTrack.values()].sort((a, b) => a.track_name.localeCompare(b.track_name, "ru"));
+  const bestRecords = [...bestByTrackAndClass.values()].sort((a,b) =>
+    a.track_name.localeCompare(b.track_name,"ru") ||
+    a.class_name.localeCompare(b.class_name,"ru") ||
+    a.lap_ms-b.lap_ms
+  );
   const history = sortedGT3Races().filter(matchesClass);
-  const lapCount = classRaces.reduce((sum, race) => sum + getRaceLaps(race.id).length, 0);
+  const lapCount = classRaces.reduce((sum,race) => sum + getRaceLaps(race.id).length,0);
+  const filterClasses = ["Все классы", ...recordClasses];
+  const selectedLabel = allClasses ? "Все классы" : selectedRecordClass;
 
   container.innerHTML = `
     <div class="record-class-select-wrap">
       <label class="record-class-select-label" for="record-class-select">Класс автомобиля</label>
       <select id="record-class-select" class="record-class-select" aria-label="Выбрать класс автомобиля">
-        ${["GT3", ...recordClasses.filter(className => className !== "GT3")].map(className => `
+        ${filterClasses.map(className => `
           <option value="${escapeHtml(className)}" ${className === selectedRecordClass ? "selected" : ""}>${escapeHtml(className)}</option>
         `).join("")}
       </select>
     </div>
 
-    <h3 class="record-section-title">Лучшие хот-лапы · ${escapeHtml(selectedRecordClass)}</h3>
+    <h3 class="record-section-title">Лучшие хот-лапы · ${escapeHtml(selectedLabel)}</h3>
     ${bestRecords.length ? `
       <div class="records-table-wrap">
         <table class="records-table">
-          <colgroup><col style="width:29%"><col style="width:22%"><col style="width:29%"><col style="width:20%"></colgroup>
-          <thead><tr><th>Трасса</th><th>Пилот</th><th>Авто</th><th>Время</th></tr></thead>
+          <colgroup><col style="width:25%"><col style="width:18%"><col style="width:22%"><col style="width:20%"><col style="width:15%"></colgroup>
+          <thead><tr><th>Трасса</th><th>Класс</th><th>Пилот</th><th>Авто</th><th>Время</th></tr></thead>
           <tbody>
-            ${bestRecords.map(record => `
-              <tr>
-                <td>${escapeHtml(record.track_name)}</td>
+            ${bestRecords.map((record,index) => `
+              <tr class="record-row ${index % 2 ? "record-row-alt" : "record-row-base"}">
+                <td class="record-track-cell">${escapeHtml(record.track_name)}</td>
+                <td><span class="record-class-chip">${escapeHtml(record.class_name)}</span></td>
                 <td>${escapeHtml(record.driver_name)}</td>
                 <td>${escapeHtml(record.car_name || "—")}</td>
-                <td class="records-time">${formatLapTime(record.lap_ms)}</td>
+                <td class="records-time"><span class="record-time-value">${formatLapTime(record.lap_ms)}</span></td>
               </tr>
             `).join("")}
           </tbody>
         </table>
       </div>
-    ` : `<div class="record-empty">Для класса «${escapeHtml(selectedRecordClass)}» хот-лапы пока не добавлены.</div>`}
+    ` : `<div class="record-empty">${allClasses ? "Хот-лапы пока не добавлены." : "Для класса «" + escapeHtml(selectedRecordClass) + "» хот-лапы пока не добавлены."}</div>`}
 
-    <h3 class="record-section-title">История · ${escapeHtml(selectedRecordClass)}</h3>
-    ${history.length ? `
-      <div class="record-history">
-        ${history.map(race => {
+    <details class="record-history-dropdown">
+      <summary>
+        <span>История гонок</span>
+        <span class="record-history-count">${history.length} гонок</span>
+      </summary>
+      <div class="record-history-dropdown-content">
+        ${history.length ? history.map(race => {
           const laps = getRaceLaps(race.id);
           return `
             <div class="gt3-history-card">
               <div class="gt3-history-heading">${escapeHtml(getRaceTitle(race))} · Гонка ${race.race_number}</div>
-              <div class="gt3-history-sub">${escapeHtml(getRaceDate(race))} · ${escapeHtml(race.track_name)}</div>
+              <div class="gt3-history-sub">${escapeHtml(getRaceDate(race))} · ${escapeHtml(race.track_name)} · ${escapeHtml(raceClassName(race))}</div>
               ${laps.length ? `
                 <div class="gt3-lap-list">
                   ${laps.map(lap => `
@@ -1978,16 +2010,16 @@ function renderGT3Records() {
               ` : `<div class="hint" style="margin-top:10px">Хот-лапы не внесены.</div>`}
             </div>
           `;
-        }).join("")}
+        }).join("") : `<div class="record-empty">История гонок пока пуста.</div>`}
       </div>
-    ` : `<div class="record-empty">История класса «${escapeHtml(selectedRecordClass)}» пока пуста.</div>`}
+    </details>
 
     <div class="hint" style="margin-top:14px">
       Учтено гонок: ${classRaces.length}. Хот-лапов: ${lapCount}.
     </div>
   `;
 
-  container.querySelector("#record-class-select")?.addEventListener("change", event => {
+  container.querySelector("#record-class-select")?.addEventListener("change",event => {
     selectedRecordClass = event.target.value;
     renderGT3Records();
   });
