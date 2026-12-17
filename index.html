@@ -155,6 +155,9 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
 @media(prefers-reduced-motion:reduce){.draw-drum-list{transition:none!important}.draw-picked.is-revealed{animation:none}}
 @media(max-width:600px){.draw-races{grid-template-columns:1fr}.draw-stage{padding:16px}.draw-race{padding:12px}}
 @media(hover:none){.panel:hover,.stats-pie-card:hover,.gt3-history-card:hover,.gt3-race-card:hover,.record-highlight:hover,.voter-card:hover,.item:hover,.option:hover,.btn:hover,.tab:hover{transform:none!important;filter:none!important;box-shadow:none!important}}
+/* On touchscreens :hover can remain stuck on the tapped category panel.
+   Do not let the generic hover reset suppress its live vote-progress glow. */
+@media(hover:none){#vote-categories .vote-category-panel:hover.vote-progress-one{box-shadow:inset 0 0 0 1px #ffb36a88,0 0 5px 1px #ff9a3d99,0 0 13px 3px #ff8a3066,0 0 23px 6px #ff7b2633!important}#vote-categories .vote-category-panel:hover.vote-progress-two{box-shadow:inset 0 0 0 1px #b0ffb988,0 0 5px 1px #76e08b99,0 0 14px 3px #4fe87977,0 0 25px 6px #39df6b44!important}}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
   .winning-option:after{content:"ВЫБРАНО"}
@@ -940,8 +943,8 @@ body.vote-confirm-open{overflow:hidden}
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 14">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.14</strong>
+    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 15">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.15</strong>
     </div>
    </div>
   </div>
