@@ -604,31 +604,33 @@ async function init() {
 
 const categoryIcons = {track:"🏁",car_class:"🚘",weather:"🌦️",time_of_day:"🌇",damage:"🔧"};
 
-function trackCountryFlag(trackName) {
+function trackLayoutSvg(trackName) {
   const name = String(trackName || "").toLowerCase();
-  const countryRules = [
-    [/interlagos|cascavel|curitiba|guapore|goiania|velocitta|taruma|brasilia|velopark|brazil|brasil/, "🇧🇷"],
-    [/kyalami|south africa/, "🇿🇦"],
-    [/bathurst|mount panorama|adelaide|surfers paradise|australia/, "🇦🇺"],
-    [/silverstone|brands hatch|donington|snetterton|oulton|cadwell|knockhill|goodwood|thruxton|british|uk\b|england/, "🇬🇧"],
-    [/monza|imola|mugello|vallelunga|misano|italy|italia/, "🇮🇹"],
-    [/barcelona|jerez|jarama|motorland|spain|espana/, "🇪🇸"],
-    [/estoril|algarve|portimao|portugal/, "🇵🇹"],
-    [/spa|zolder|belgium/, "🇧🇪"],
-    [/zandvoort|ass(en)?|netherlands|dutch/, "🇳🇱"],
-    [/hockenheim|n[uü]rburgring|nordschleife|oschersleben|sachsenring|lausitzring|germany|deutschland/, "🇩🇪"],
-    [/daytona|sebring|road america|watkins glen|long beach|laguna seca|indianapolis|homestead|cleveland|st\. petersburg|road atlanta|vir|sonoma|fontana|usa|united states/, "🇺🇸"],
-    [/le mans|paul ricard|dijon|magny|france/, "🇫🇷"],
-    [/fuji|suzuka|okayama|japan/, "🇯🇵"],
-    [/shanghai|china/, "🇨🇳"],
-    [/red bull ring|spielberg|austria|osterreich/, "🇦🇹"],
-    [/istanbul|turkey|t[uü]rkiye/, "🇹🇷"],
-    [/monaco/, "🇲🇨"],
-    [/singapore/, "🇸🇬"],
-    [/canada|montreal|mosport/, "🇨🇦"]
+  const layouts = [
+    [/road atlanta/, "M8 27 C5 21 8 12 15 11 L22 8 L27 13 L23 19 L31 23 L39 17 L45 18 L49 10 L56 13 L53 22 L46 26 L42 34 L32 31 L25 36 L17 32 Z"],
+    [/daytona.*nascar|nascar.*daytona/, "M11 7 C22 3 43 3 53 8 C59 12 58 29 51 34 C40 40 20 40 10 34 C4 29 4 13 11 7 Z"],
+    [/^daytona$|daytona(?!.*nascar)/, "M10 6 C23 2 43 3 54 8 C60 13 58 29 51 35 C39 40 21 39 10 33 C4 27 4 13 10 6 Z"],
+    [/brands hatch/, "M12 7 L24 5 L29 12 L40 10 L51 16 L46 24 L53 31 L39 36 L29 29 L18 34 L9 25 L15 18 Z"],
+    [/laguna seca/, "M9 9 L20 6 L26 13 L39 11 L45 17 L53 15 L56 24 L46 27 L42 35 L30 32 L22 37 L17 27 L8 24 L14 17 Z"],
+    [/monza/, "M17 5 L30 6 L34 13 L45 13 L48 20 L41 24 L47 32 L38 37 L27 31 L23 23 L14 21 L10 13 Z"],
+    [/le mans/, "M12 6 L20 8 L25 16 L36 15 L42 8 L52 11 L48 20 L53 28 L44 34 L33 30 L27 36 L17 29 L20 20 L11 16 Z"],
+    [/hockenheim/, "M17 5 L27 7 L34 14 L47 11 L53 19 L47 26 L53 34 L39 37 L29 30 L18 34 L11 26 L16 18 Z"],
+    [/suzuka/, "M10 30 C8 19 17 9 27 12 C35 14 34 26 42 27 C51 28 56 19 51 12 C46 5 35 7 31 14 C26 22 33 33 43 34"],
+    [/goiania/, "M11 8 L23 6 L31 12 L43 10 L52 17 L48 26 L54 33 L40 36 L32 29 L21 33 L13 25 L17 17 Z"],
+    [/watkins/, "M12 8 L22 6 L28 12 L39 9 L49 15 L46 23 L53 29 L44 35 L33 31 L26 36 L17 29 L19 20 L9 16 Z"],
+    [/n[uü]rburgring|nordschleife/, "M8 10 L16 6 L21 12 L29 8 L34 14 L42 9 L49 14 L44 20 L54 24 L48 30 L39 26 L34 35 L25 31 L19 36 L14 27 L7 25 L13 18 Z"],
+    [/sebring/, "M10 7 L24 7 L29 12 L42 11 L52 17 L49 25 L54 32 L42 35 L34 29 L23 34 L14 28 L18 20 L9 16 Z"],
+    [/panorama|bathurst|mount panorama/, "M9 31 L14 23 L12 14 L20 7 L29 11 L35 18 L44 13 L51 18 L47 27 L53 34 L41 36 L32 30 L22 35 Z"],
+    [/silverstone/, "M13 7 L23 5 L29 11 L40 8 L51 14 L48 23 L55 29 L45 35 L35 30 L26 36 L17 29 L20 20 L10 16 Z"],
+    [/interlagos/, "M15 7 C27 4 45 10 48 19 C52 29 40 36 28 33 C16 30 9 21 15 7 Z M28 11 C37 14 39 22 32 27"],
+    [/imola/, "M11 8 L21 5 L28 12 L39 10 L49 16 L45 24 L52 31 L39 36 L29 29 L20 34 L13 26 L17 18 Z"],
+    [/spa[- ]?francorchamps|spa/, "M10 29 L16 20 L13 11 L23 6 L31 13 L40 9 L48 15 L44 23 L54 28 L46 35 L35 30 L27 36 L19 29 Z"]
   ];
-  return countryRules.find(([pattern]) => pattern.test(name))?.[1] || "";
+  const path = layouts.find(([pattern]) => pattern.test(name))?.[1];
+  if (!path) return "";
+  return `<svg class="track-layout-icon" viewBox="0 0 64 42" role="img" aria-label="Конфигурация трассы" focusable="false"><path d="${path}"/></svg>`;
 }
+
 
 function voteOptionClass(category, label) {
   const name = String(label || "").toLowerCase();
@@ -662,12 +664,12 @@ function renderVoteCategory(cat, extraClass = "") {
         ${categories
           .filter(option => option.category === cat && option.active)
           .map(option => {
-            const flag = cat === "track" ? trackCountryFlag(option.label) : "";
+            const layout = cat === "track" ? trackLayoutSvg(option.label) : "";
             const visual = voteOptionClass(cat, option.label);
             return `
               <label class="option ${winners.includes(String(option.id)) ? "winning-option" : ""} ${cat === "track" ? "track-option" : ""} ${visual}">
                 <input type="checkbox" name="${cat}" value="${option.id}">
-                <span class="track-option-content">${flag ? `<span class="track-flag" aria-hidden="true">${flag}</span>` : ""}<span class="track-name">${escapeHtml(option.label)}</span></span>
+                <span class="track-option-content"><span class="track-name">${escapeHtml(option.label)}</span>${layout}</span>
               </label>
             `;
           }).join("") ||
@@ -764,8 +766,8 @@ function renderVoteConfirmation(selections, nickname) {
           const rows = unique.length
             ? unique.map(id => {
                 const count = ids.filter(value => value === id).length;
-                const flag = cat === "track" ? trackCountryFlag(optionLabel(id)) : "";
-                return `<div class="vote-confirm-value">${flag ? `<span>${flag}</span>` : ""}<strong>${escapeHtml(optionLabel(id))}</strong>${count > 1 ? '<small>×2 голоса</small>' : ""}</div>`;
+                const layout = cat === "track" ? trackLayoutSvg(optionLabel(id)) : "";
+                return `<div class="vote-confirm-value"><strong>${escapeHtml(optionLabel(id))}</strong>${layout}${count > 1 ? '<small>×2 голоса</small>' : ""}</div>`;
               }).join("")
             : '<div class="vote-confirm-empty">Не выбрано</div>';
           return `<div class="vote-confirm-category"><span>${labels[cat]}</span><div>${rows}</div></div>`;
