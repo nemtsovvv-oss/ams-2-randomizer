@@ -28,6 +28,7 @@ let adminLoaded = false;
 let lastStatsLoadedAt = 0;
 let lastRecordsLoadedAt = 0;
 let selectedRecordClass = "Все классы";
+let recordsSort = { key: "class_name", direction: "asc" };
 const recordClasses = ["Group C (Прототипы)", "Stock Car Pro (NASCAR)", "GT1", "LMP", "GT CLASSICS (Туринги 70-х)", "GT3", "GT4"];
 
 let gt3Races = [];
@@ -319,7 +320,13 @@ function installExtraStyles() {
     .record-class-select-wrap{display:grid;gap:6px;max-width:420px;margin:15px 0 8px}
     .record-class-select-label{font-size:11px;font-weight:750;color:var(--muted)}
     .record-class-select{width:100%;min-width:0;min-height:44px;padding:10px 38px 10px 12px;border:1px solid var(--line);border-radius:10px;background:#0d1720;color:var(--text);font:inherit;font-size:14px;font-weight:750;cursor:pointer;}
-    .records-table-wrap{overflow:visible;max-width:100%}
+    .records-table-wrap{overflow:hidden;max-width:100%}
+    .records-table{width:100%;min-width:0;table-layout:fixed}
+    .records-table th,.records-table td{padding:8px 4px;box-sizing:border-box;overflow:hidden}
+    .records-table td{font-size:11px;overflow-wrap:anywhere}
+    .records-table .records-time{white-space:nowrap;text-align:right}
+    .records-sort-button{display:inline-flex;align-items:center;gap:2px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:850;text-transform:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap}
+    .records-sort-button span{opacity:.7;font-size:11px}
     .records-table{width:100%;min-width:0;table-layout:fixed}
     .records-table th,.records-table td{padding:8px 6px;font-size:12px;overflow-wrap:anywhere;word-break:normal}
     .records-table th{font-size:9px;letter-spacing:.04em}
@@ -438,9 +445,9 @@ function installExtraStyles() {
     .record-class-cell .car-class-emblem.gt3{color:#8fc8df}
     .record-class-cell .car-class-emblem.gt4{color:#b7b9e8}
     .record-class-cell .car-class-emblem.generic{color:#b7c5d0}
-    .record-driver-name{font-weight:800;color:var(--driver-color);text-shadow:0 0 10px var(--driver-color)}
+    .record-driver-name{font-weight:800;color:var(--driver-color);text-shadow:none}
     .records-table .records-time{color:#8df0a4;text-shadow:0 0 7px #55e87966,0 0 14px #35d96530}
-    .record-time-value{display:inline-block;padding:4px 7px;border-radius:7px;background:rgba(66,220,112,.09);border:1px solid rgba(105,242,143,.23);color:#9af5ad;white-space:nowrap;box-shadow:0 0 9px rgba(63,220,112,.12),inset 0 0 8px rgba(63,220,112,.045)}
+    .record-time-value{display:inline-block;max-width:100%;box-sizing:border-box;padding:3px 4px;border-radius:6px;background:rgba(66,220,112,.09);border:1px solid rgba(105,242,143,.23);color:#9af5ad;white-space:nowrap;font-size:11px;letter-spacing:-.035em;box-shadow:0 0 7px rgba(63,220,112,.10),inset 0 0 6px rgba(63,220,112,.035)}
     .record-history-dropdown{margin-top:16px;border:1px solid var(--line);border-radius:11px;background:rgba(10,20,29,.58);overflow:hidden}
     .record-history-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;cursor:pointer;list-style:none;font-size:13px;font-weight:800}
     .record-history-dropdown>summary::-webkit-details-marker{display:none}
@@ -1965,11 +1972,15 @@ function renderGT3Records() {
     });
   });
 
-  const bestRecords = [...bestByTrackAndClass.values()].sort((a,b) =>
-    a.track_name.localeCompare(b.track_name,"ru") ||
-    a.class_name.localeCompare(b.class_name,"ru") ||
-    a.lap_ms-b.lap_ms
-  );
+  const bestRecords = [...bestByTrackAndClass.values()].sort((a,b) => {
+    const key = recordsSort.key;
+    let comparison = 0;
+    if (key === "lap_ms") comparison = Number(a.lap_ms) - Number(b.lap_ms);
+    else if (key === "class_name") comparison = a.class_name.localeCompare(b.class_name,"ru");
+    else comparison = String(a[key] ?? "").localeCompare(String(b[key] ?? ""),"ru",{numeric:true,sensitivity:"base"});
+    if (!comparison) comparison = a.track_name.localeCompare(b.track_name,"ru") || a.lap_ms-b.lap_ms;
+    return comparison * (recordsSort.direction === "desc" ? -1 : 1);
+  });
   const history = sortedGT3Races().filter(matchesClass);
   const lapCount = classRaces.reduce((sum,race) => sum + getRaceLaps(race.id).length,0);
   const filterClasses = ["Все классы", ...recordClasses];
@@ -1989,8 +2000,10 @@ function renderGT3Records() {
     ${bestRecords.length ? `
       <div class="records-table-wrap">
         <table class="records-table">
-          <colgroup><col style="width:25%"><col style="width:18%"><col style="width:22%"><col style="width:20%"><col style="width:15%"></colgroup>
-          <thead><tr><th>Трасса</th><th>Класс</th><th>Пилот</th><th>Авто</th><th>Время</th></tr></thead>
+          <colgroup><col style="width:29%"><col style="width:12%"><col style="width:20%"><col style="width:20%"><col style="width:19%"></colgroup>
+          <thead><tr>
+            ${[["track_name","Трасса"],["class_name","Класс"],["driver_name","Пилот"],["car_name","Авто"],["lap_ms","Время"]].map(([key,label]) => `<th><button type="button" class="records-sort-button" data-record-sort="${key}" aria-label="Сортировать по столбцу ${label}" aria-sort="${recordsSort.key===key?(recordsSort.direction==="asc"?"ascending":"descending"):"none"}">${label}<span>${recordsSort.key===key?(recordsSort.direction==="asc"?" ↑":" ↓"):" ↕"}</span></button></th>`).join("")}
+          </tr></thead>
           <tbody>
             ${bestRecords.map((record,index) => `
               <tr class="record-row ${index % 2 ? "record-row-alt" : "record-row-base"}">
@@ -2045,6 +2058,14 @@ function renderGT3Records() {
   container.querySelector("#record-class-select")?.addEventListener("change",event => {
     selectedRecordClass = event.target.value;
     renderGT3Records();
+  });
+  container.querySelectorAll("[data-record-sort]").forEach(button => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.recordSort;
+      if (recordsSort.key === key) recordsSort.direction = recordsSort.direction === "asc" ? "desc" : "asc";
+      else recordsSort = { key, direction: "asc" };
+      renderGT3Records();
+    });
   });
 }
 
