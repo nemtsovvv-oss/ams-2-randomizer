@@ -2598,16 +2598,29 @@ async function loadHistory() {
 
   historyContainer.innerHTML = (data || []).map(event => {
     const tracks = resultValues(event.result?.track);
-    const trackNames = tracks.map(optionLabel).join(" / ");
+    const classes = resultValues(event.result?.car_class);
+    const getHistoryOptionLabel = (category, id) => {
+      const option = categories.find(item =>
+        item.category === category && String(item.id) === String(id)
+      );
+      return option ? option.label : (id == null ? "Не указан" : String(id));
+    };
+
+    const raceRows = [0, 1].map(index => {
+      const trackId = tracks[index];
+      const classId = classes[index];
+      if (trackId == null && classId == null) return "";
+      const trackName = trackId == null ? "Трасса не указана" : getHistoryOptionLabel("track", trackId);
+      const className = classId == null ? "Класс не указан" : getHistoryOptionLabel("car_class", classId);
+      return `<small>Гонка ${index + 1}: ${escapeHtml(trackName)} · ${escapeHtml(className)}</small>`;
+    }).join("");
 
     return `
       <div class="event-history-item">
         <div class="event-history-info">
           <strong>${escapeHtml(event.title)}</strong>
-          <small>
-            ${event.result ? escapeHtml(trackNames) : "Без результата"}
-            · ${new Date(event.created_at).toLocaleDateString("ru-RU", {timeZone:"Asia/Almaty"})}
-          </small>
+          ${event.result ? (raceRows || '<small>Результат без сохранённых данных гонок</small>') : '<small>Без результата</small>'}
+          <small>${new Date(event.created_at).toLocaleDateString("ru-RU", {timeZone:"Asia/Almaty"})}</small>
         </div>
         ${isAdmin ? `
           <div class="event-history-actions">
