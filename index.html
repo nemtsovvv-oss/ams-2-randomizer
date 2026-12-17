@@ -1088,6 +1088,25 @@ body.vote-confirm-open{overflow:hidden}
 #result-card .race-result-spec.damage-on .race-result-spec-icon{color:#b9f36b;background:#b9f36b18}
 #result-card .race-result-spec.damage-off .race-result-spec-icon{color:#c4b9ac;background:#c4b9ac18}
 @media(max-width:600px){#result-card .race-result-class-badge{max-width:100%}}
+
+/* Compact masthead: keep the headline on one line and reduce nav height */
+.hero h1{
+  white-space:nowrap;
+  font-size:clamp(30px,7.5vw,64px);
+  letter-spacing:-.078em;
+}
+.site-header .tabs .tab{
+  min-height:44px;
+  padding:8px 12px;
+}
+@media(max-width:760px){
+  .hero h1{font-size:clamp(29px,7.8vw,42px)}
+  .site-header .tabs .tab{min-height:42px;padding:7px 9px}
+}
+@media(max-width:360px){
+  .hero h1{font-size:clamp(25px,7.6vw,29px)}
+}
+
 </style>
 </head>
 <body>
@@ -1100,8 +1119,8 @@ body.vote-confirm-open{overflow:hidden}
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 18 декабря 2026, сборка 36">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.18.36</strong>
+    <div class="site-version" title="Версия интерфейса: 18 декабря 2026, сборка 37">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.18.37</strong>
     </div>
    </div>
   </div>
