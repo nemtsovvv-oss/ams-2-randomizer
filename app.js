@@ -714,6 +714,15 @@ $("submit-vote").onclick = async () => {
   }
 
   button.disabled = true;
+  button.classList.remove("vote-success");
+  button.classList.add("vote-loading");
+  button.innerHTML = '<span class="vote-spinner" aria-hidden="true"></span><span>Отправляем голос…</span>';
+
+  const resetVoteButton = () => {
+    button.classList.remove("vote-loading", "vote-success");
+    button.innerHTML = "Отдать голос";
+    button.disabled = !isOpen;
+  };
 
   const { data: existing, error: checkError } = await sb
     .from("votes")
@@ -723,13 +732,13 @@ $("submit-vote").onclick = async () => {
     .limit(1);
 
   if (checkError) {
-    button.disabled = !isOpen;
+    resetVoteButton();
     showNotice("Не удалось проверить голос: " + checkError.message);
     return;
   }
 
   if (existing?.length) {
-    button.disabled = !isOpen;
+    resetVoteButton();
     showNotice("Вы уже проголосовали. Повторно голосовать нельзя.");
     return;
   }
@@ -741,7 +750,7 @@ $("submit-vote").onclick = async () => {
   });
 
   if (error) {
-    button.disabled = !isOpen;
+    resetVoteButton();
 
     if (error.code === "23505") {
       showNotice("Вы уже проголосовали. Повторно голосовать нельзя.");
@@ -756,8 +765,11 @@ $("submit-vote").onclick = async () => {
     .forEach(input => input.disabled = true);
 
   $("nickname").disabled = true;
-  button.textContent = "Голос принят";
+  button.classList.remove("vote-loading");
+  button.classList.add("vote-success");
+  button.innerHTML = '<svg class="vote-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Голос учтён</span>';
 
+  await new Promise(resolve => setTimeout(resolve, 850));
   await loadVotesCount();
   await loadVoteStats();
 
