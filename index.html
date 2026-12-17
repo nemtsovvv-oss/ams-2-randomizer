@@ -376,6 +376,13 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
 #connection:before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#91a4b1;box-shadow:0 0 8px #91a4b155}
 
 .site-header .site-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+/* Keep the connection message from widening the page on small screens */
+#connection{display:block;max-width:min(320px,42vw);min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+@media(max-width:600px){
+ .site-header .top{min-width:0;align-items:flex-start}
+ .site-header .site-meta{min-width:0;max-width:48%;flex:0 1 48%}
+ #connection{max-width:100%;font-size:9px;padding:6px 8px;text-align:right}
+}
 .site-version{display:inline-flex;align-items:center;gap:5px;color:#728794;font:800 8px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.12em;white-space:nowrap}
 .site-version strong{color:#b9c8d0;font-weight:900;letter-spacing:.07em;font-variant-numeric:tabular-nums}
 .site-version-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px #b9f36b88}
@@ -910,7 +917,7 @@ body.vote-confirm-open{overflow:hidden}
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
     <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 04">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.08</strong>
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.09</strong>
     </div>
    </div>
   </div>
