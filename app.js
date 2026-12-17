@@ -2357,6 +2357,10 @@ async function loadResult() {
         const record = getBestRecord(trackName);
 
         const gt3 = isGT3Class(classes[index] ?? classes[0]);
+        const classIdentity = carClassIdentity(carClass);
+        const weatherVisual = voteOptionClass("weather", weatherName);
+        const timeVisual = voteOptionClass("time_of_day", timeName);
+        const damageVisual = voteOptionClass("damage", damageName);
         return `
           <article class="race-result-card">
             <div class="race-result-topline">
@@ -2377,20 +2381,23 @@ async function loadResult() {
             </div>
             <div class="race-result-class-row">
               <span class="race-result-class-label">КЛАСС АВТОМОБИЛЕЙ</span>
-              <span class="race-result-class ${gt3 ? "is-gt3" : ""}">${escapeHtml(carClass)}</span>
+              <span class="race-result-class-badge ${classIdentity.tone}">
+                <span class="car-class-emblem ${classIdentity.tone}" aria-hidden="true">${classIdentity.code}</span>
+                <span class="race-result-class-copy"><strong>${escapeHtml(carClass)}</strong><small>${escapeHtml(classIdentity.hint)}</small></span>
+              </span>
             </div>
 
             <div class="race-result-specs">
-              <div class="race-result-spec">
-                <span class="race-result-spec-icon">◷</span>
+              <div class="race-result-spec ${weatherVisual}">
+                <span class="race-result-spec-icon" aria-hidden="true">🌦️</span>
                 <span class="race-result-spec-copy"><small>ПОГОДА</small><strong>${escapeHtml(weatherName)}</strong></span>
               </div>
-              <div class="race-result-spec">
-                <span class="race-result-spec-icon">☼</span>
+              <div class="race-result-spec ${timeVisual}">
+                <span class="race-result-spec-icon" aria-hidden="true">🌇</span>
                 <span class="race-result-spec-copy"><small>ВРЕМЯ СУТОК</small><strong>${escapeHtml(timeName)}</strong></span>
               </div>
-              <div class="race-result-spec">
-                <span class="race-result-spec-icon">⌁</span>
+              <div class="race-result-spec ${damageVisual}">
+                <span class="race-result-spec-icon" aria-hidden="true">🔧</span>
                 <span class="race-result-spec-copy"><small>ПОВРЕЖДЕНИЯ</small><strong>${escapeHtml(damageName)}</strong></span>
               </div>
             </div>
