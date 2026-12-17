@@ -12,6 +12,13 @@ const sb = configured
 
 const $ = id => document.getElementById(id);
 
+const nicknameInput = $("nickname");
+if (nicknameInput) {
+  const updateNicknameGlow = () => nicknameInput.classList.toggle("nickname-filled", nicknameInput.value.trim().length > 0);
+  nicknameInput.addEventListener("input", updateNicknameGlow);
+  updateNicknameGlow();
+}
+
 let currentEvent = null;
 let categories = [];
 let currentUser = null;
