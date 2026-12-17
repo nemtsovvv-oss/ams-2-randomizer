@@ -604,6 +604,7 @@ async function init() {
 
 const categoryIcons = {track:"🏁",car_class:"🚘",weather:"🌦️",time_of_day:"🌇",damage:"🔧"};
 
+// Circuit geometry adapted from RaceTracksAPI by LigasAVBrasil: https://github.com/LigasAVBrasil/RaceTracksAPI (CC BY-NC 4.0).
 function trackLayoutSvg(trackName) {
   const name = String(trackName || "").toLowerCase();
   const layouts = [
