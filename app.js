@@ -333,6 +333,19 @@ function installExtraStyles() {
     .gt3-admin-add{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
     .gt3-admin-add h4{font-size:13px;margin:0 0 8px}
     .admin-page-note{margin-bottom:12px}
+    .admin-accordion{padding:0;overflow:hidden}
+    .admin-accordion-summary{display:flex;align-items:center;gap:9px;min-height:48px;padding:11px 13px;cursor:pointer;list-style:none;font-weight:800;user-select:none}
+    .admin-accordion-summary::-webkit-details-marker{display:none}
+    .admin-accordion-summary:after{content:"+";margin-left:auto;color:var(--muted);font-size:20px;font-weight:500;line-height:1}
+    .admin-accordion[open]>.admin-accordion-summary{border-bottom:1px solid var(--line)}
+    .admin-accordion[open]>.admin-accordion-summary:after{content:"−";color:var(--accent)}
+    .admin-accordion-title{display:flex;align-items:center;min-width:0}
+    .admin-accordion-meta{margin-left:auto;color:var(--muted);font-size:10px;font-weight:650;white-space:nowrap}
+    .admin-accordion-content{padding:12px}
+    #admin-categories{display:grid;grid-template-columns:1fr;gap:8px}
+    #admin-categories .admin-category-panel{min-width:0}
+    #admin-categories .admin-accordion-content{padding:10px 12px 12px}
+    #admin-categories .admin-options{margin-top:8px}
 
     /* Голосование: трассы в две колонки */
     #vote-categories .vote-track-panel .options{
@@ -997,6 +1010,7 @@ async function loadAdmin() {
   renderAdminOptions();
   ensureAdminVotersPanel();
   ensureAdminResultsPanel();
+  setupAdminAccordions();
   installNewEventButton();
 
   if (currentEvent) await loadAdminVoters();
@@ -1006,6 +1020,39 @@ async function loadAdmin() {
   await renderGT3EntryForms();
 
   applyEventView();
+}
+
+function collapseAdminPanel(panelId, title) {
+  const panel = $(panelId);
+  if (!panel || panel.tagName === "DETAILS") return;
+
+  const details = document.createElement("details");
+  details.id = panel.id;
+  details.className = "panel admin-accordion";
+  const summary = document.createElement("summary");
+  summary.className = "admin-accordion-summary";
+  const titleEl = document.createElement("span");
+  titleEl.className = "admin-accordion-title";
+  titleEl.textContent = title;
+  summary.appendChild(titleEl);
+
+  const heading = panel.querySelector(":scope > h2") || panel.querySelector(".row h2");
+  if (heading) heading.remove();
+
+  const content = document.createElement("div");
+  content.className = "admin-accordion-content";
+  while (panel.firstChild) content.appendChild(panel.firstChild);
+
+  details.append(summary, content);
+  panel.replaceWith(details);
+}
+
+function setupAdminAccordions() {
+  collapseAdminPanel("admin-management-panel", "Управление вечером");
+  collapseAdminPanel("gt3-entry-panel", "Хот-лапы текущего вечера");
+  collapseAdminPanel("admin-voters-panel", "Участники текущего вечера");
+  collapseAdminPanel("admin-results-panel", "Результаты жеребьёвки");
+  collapseAdminPanel("admin-history-panel", "История и обслуживание");
 }
 
 function carClassIdentity(label) {
@@ -1022,12 +1069,21 @@ function carClassIdentity(label) {
 
 function renderAdminOptions() {
   $("admin-categories").innerHTML = categoryOrder.map(cat => {
-    const icon=categoryIcons[cat]||"•";
-    return `<div class="panel admin-category-panel"><h2><span class="category-icon">${icon}</span>${labels[cat]}</h2>
-      <div class="admin-add-row"><input id="new-${cat}" maxlength="80" placeholder="Новый вариант"><button class="btn primary" data-add="${cat}">Добавить</button></div>
-      <div class="options admin-options">${categories.filter(option=>option.category===cat).map(option=>`
-        <div class="option admin-option ${option.active?"":"disabled-option"}"><input type="checkbox" data-toggle-option="${option.id}" ${option.active?"checked":""} title="Активность варианта"><span class="admin-option-label">${escapeHtml(option.label)}<small>${option.active?"Активен":"Отключён"}</small></span><button type="button" class="btn danger admin-delete" data-delete-option="${option.id}">×</button></div>
-      `).join("")||'<div class="muted">Вариантов пока нет</div>'}</div></div>`;
+    const icon = categoryIcons[cat] || "•";
+    const items = categories.filter(option => option.category === cat);
+    const activeCount = items.filter(option => option.active).length;
+    return `<details class="panel admin-accordion admin-category-panel">
+      <summary class="admin-accordion-summary">
+        <span class="admin-accordion-title"><span class="category-icon">${icon}</span>${labels[cat]}</span>
+        <span class="admin-accordion-meta">${activeCount}/${items.length} активно</span>
+      </summary>
+      <div class="admin-accordion-content">
+        <div class="admin-add-row"><input id="new-${cat}" maxlength="80" placeholder="Новый вариант"><button class="btn primary" data-add="${cat}">Добавить</button></div>
+        <div class="options admin-options">${items.map(option=>`
+          <div class="option admin-option ${option.active?"":"disabled-option"}"><input type="checkbox" data-toggle-option="${option.id}" ${option.active?"checked":""} title="Активность варианта"><span class="admin-option-label">${escapeHtml(option.label)}<small>${option.active?"Активен":"Отключён"}</small></span><button type="button" class="btn danger admin-delete" data-delete-option="${option.id}">×</button></div>
+        `).join("")||'<div class="muted">Вариантов пока нет</div>'}</div>
+      </div>
+    </details>`;
   }).join("");
 
   document.querySelectorAll("[data-add]").forEach(button => {
