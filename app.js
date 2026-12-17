@@ -658,7 +658,7 @@ function renderVoteCategory(cat, extraClass = "") {
   const winners = resultValues(currentEvent?.result?.[cat]).map(String);
   const icon = categoryIcons[cat] || "•";
   return `
-    <div class="panel ${extraClass}">
+    <div class="panel vote-category-panel ${extraClass}" data-vote-category="${cat}">
       <h2><span class="category-icon" aria-hidden="true">${icon}</span>${labels[cat]}</h2>
       <div class="options">
         ${categories
@@ -680,6 +680,14 @@ function renderVoteCategory(cat, extraClass = "") {
       </div>
     </div>
   `;
+}
+
+function updateVoteCategoryProgress(cat) {
+  const panel = document.querySelector(`[data-vote-category="${cat}"]`);
+  if (!panel) return;
+  const count = panel.querySelectorAll(`input[name="${cat}"]:checked`).length;
+  panel.classList.toggle("vote-progress-one", count === 1);
+  panel.classList.toggle("vote-progress-two", count === 2);
 }
 
 async function loadOptions() {
@@ -722,7 +730,14 @@ async function loadOptions() {
           input.checked = false;
           showNotice("Можно выбрать не больше двух вариантов.");
         }
+        updateVoteCategoryProgress(cat);
       });
+    });
+    updateVoteCategoryProgress(cat);
+  });
+}
+
+async function loadVotesCount() {
     });
   });
 }
