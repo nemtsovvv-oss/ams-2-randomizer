@@ -730,7 +730,8 @@ async function loadOptions() {
           input.checked = false;
           showNotice("Можно выбрать не больше двух вариантов.");
         }
-        updateVoteCategoryProgress(cat);
+        // Let the checkbox state settle before measuring and painting the category glow.
+        requestAnimationFrame(() => updateVoteCategoryProgress(cat));
       });
     });
     updateVoteCategoryProgress(cat);
