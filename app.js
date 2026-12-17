@@ -738,11 +738,6 @@ async function loadOptions() {
 }
 
 async function loadVotesCount() {
-    });
-  });
-}
-
-async function loadVotesCount() {
   if (!currentEvent) return;
 
   const { count, error } = await sb
