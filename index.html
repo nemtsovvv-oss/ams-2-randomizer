@@ -374,6 +374,13 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
 .brand-copy small{color:#8295a3;font-size:8px;font-weight:850;letter-spacing:.16em}
 #connection{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-color:#344957;background:#101b24;color:#9aadb9;font-size:10px;letter-spacing:.035em}
 #connection:before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#91a4b1;box-shadow:0 0 8px #91a4b155}
+
+.site-header .site-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+.site-version{display:inline-flex;align-items:center;gap:5px;color:#728794;font:800 8px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.12em;white-space:nowrap}
+.site-version strong{color:#b9c8d0;font-weight:900;letter-spacing:.07em;font-variant-numeric:tabular-nums}
+.site-version-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px #b9f36b88}
+@media(max-width:420px){.site-version{font-size:7px;letter-spacing:.09em}.site-version strong{letter-spacing:.04em}}
+
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;padding:0 0 24px}
 .hero-copy{min-width:0}
 .hero-kicker{margin-bottom:13px;color:#8ea3b1;font-size:9px;font-weight:900;letter-spacing:.2em}
@@ -641,7 +648,12 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
     <span class="brand-mark">02</span>
     <span class="brand-copy"><strong>AMS2</strong><small>RACE NIGHT / RANDOMIZER</small></span>
    </a>
-   <div class="status" id="connection">Ожидание настройки</div>
+   <div class="site-meta">
+    <div class="status" id="connection">Ожидание настройки</div>
+    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 01">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.01</strong>
+    </div>
+   </div>
   </div>
 
   <div class="hero">
