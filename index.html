@@ -266,6 +266,106 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
 }
 
 
+/* Race result visual refresh — circuit hero and red racing glow */
+#result-card{position:relative;isolation:isolate}
+#result-card:before{
+ content:"";position:absolute;z-index:-1;inset:4% 8% 20%;
+ background:radial-gradient(ellipse at 22% 15%,#e326361c,transparent 42%),radial-gradient(ellipse at 82% 72%,#e3263615,transparent 44%);
+ filter:blur(24px);pointer-events:none
+}
+#result-card>.eyebrow{display:flex;align-items:center;gap:9px;color:#ff858b;letter-spacing:.19em}
+#result-card>.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff4654;box-shadow:0 0 9px #ff4654,0 0 20px #ff263b}
+#result-card .race-result-card{
+ border-color:#553b45;
+ background:linear-gradient(145deg,#241e29 0%,#151c27 45%,#0c151f 100%);
+ box-shadow:0 12px 30px #0005,0 0 24px #e3263610,inset 0 1px #ffffff0a
+}
+#result-card .race-result-card:before{
+ height:2px;background:linear-gradient(90deg,#ff394b,#ff6b7433 55%,transparent)
+}
+#result-card .race-result-card:after{
+ content:"";position:absolute;z-index:-1;top:-72px;right:-64px;width:210px;height:210px;border-radius:50%;
+ background:radial-gradient(circle,#ff263b20 0%,#ff263b0c 42%,transparent 72%);pointer-events:none
+}
+#result-card .race-result-number{
+ background:linear-gradient(145deg,#ff5361,#c91f35);color:#fff;
+ box-shadow:0 0 20px #ff263b45,inset 0 1px #ffffff35
+}
+#result-card .race-result-kicker span{color:#ff6570}
+#result-card .race-result-track-hero{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,38%);
+ align-items:center;gap:12px;min-width:0;margin:16px -2px 15px;padding:16px 13px;
+ border:1px solid #61323d;border-radius:14px;
+ background:linear-gradient(112deg,#2a1b25 0%,#171d28 58%,#111a24 100%);
+ box-shadow:inset 0 0 28px #ff263b09,0 0 22px #ff263b0c
+}
+#result-card .race-result-track-copy{min-width:0}
+#result-card .race-result-track-label{
+ display:flex;align-items:center;gap:7px;margin:0;color:#ff858b;
+ font-size:9px;letter-spacing:.17em;font-weight:900
+}
+#result-card .race-result-track-label span{
+ width:6px;height:6px;border-radius:50%;background:#ff4654;
+ box-shadow:0 0 9px #ff4654
+}
+#result-card .race-result-track{
+ margin:8px 0 6px!important;font-size:clamp(23px,3.2vw,35px)!important;
+ line-height:1.02!important;letter-spacing:-.055em!important;color:#fff;
+ text-shadow:0 2px 18px #ff263b25
+}
+#result-card .race-result-track-caption{
+ color:#8295a4;font-size:8px;font-weight:850;letter-spacing:.13em
+}
+#result-card .race-result-track-map{
+ position:relative;display:grid;place-items:center;min-width:0;height:104px;
+ overflow:hidden;border:1px solid #793d48;border-radius:11px;
+ background:radial-gradient(ellipse at 50% 50%,#ff34451a,transparent 72%),#0b141e;
+ box-shadow:inset 0 0 22px #ff263b12,0 0 16px #ff263b12
+}
+#result-card .race-result-track-map:before,#result-card .race-result-track-map:after{
+ content:"";position:absolute;pointer-events:none;border:1px solid #ff59631b;border-radius:50%
+}
+#result-card .race-result-track-map:before{width:76%;height:76%}
+#result-card .race-result-track-map:after{width:48%;height:48%}
+#result-card .race-result-track-map .track-layout-icon{
+ position:relative;z-index:1;width:88%;height:82%;max-width:190px;max-height:90px;
+ overflow:visible;color:#ff858b;opacity:1;
+ filter:drop-shadow(0 0 4px #ff263b88) drop-shadow(0 0 11px #ff263b55)
+}
+#result-card .race-result-track-map .track-layout-icon path{
+ fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+ vector-effect:non-scaling-stroke
+}
+#result-card .track-map-fallback{display:grid;gap:3px;place-items:center;color:#ff6873}
+#result-card .track-map-fallback span{font-size:25px;font-weight:950;letter-spacing:-.08em}
+#result-card .track-map-fallback small{font-size:8px;letter-spacing:.18em;color:#8d747d}
+#result-card .race-result-class-row{border-color:#4d414b;background:linear-gradient(110deg,#181b25,#101923)}
+#result-card .race-result-class{background:#30313c}
+#result-card .race-result-class.is-gt3{
+ background:linear-gradient(120deg,#b9f36b,#d5ff9a);color:#14200c;
+ box-shadow:0 0 16px #b9f36b20
+}
+#result-card .race-result-spec{border-color:#34404b;background:#111b25}
+#result-card .race-result-spec-icon{background:#ff465414;color:#ff858b}
+#result-card .race-result-record{border-color:#6b454b;box-shadow:inset 0 0 18px #ff263b08}
+#result-card>.actions .btn.primary{
+ background:linear-gradient(120deg,#ff5361,#cf263d);border-color:#ff5361;color:#fff;
+ box-shadow:0 0 18px #ff263b2e
+}
+@media(max-width:600px){
+ #result-card .race-result-track-hero{grid-template-columns:minmax(0,1fr) 112px;gap:9px;padding:13px 10px}
+ #result-card .race-result-track-map{height:91px}
+ #result-card .race-result-track{font-size:clamp(21px,6vw,29px)!important}
+}
+@media(max-width:380px){
+ #result-card .race-result-track-hero{grid-template-columns:minmax(0,1fr) 92px}
+ #result-card .race-result-track-map{height:82px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #result-card .race-result-card{transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+ #result-card .race-result-card:hover{transform:translateY(-3px);border-color:#a14a56;box-shadow:0 17px 36px #0007,0 0 26px #ff263b20}
+}
+ 
 /* Cinematic race draw */
 .draw-overlay{padding:18px;background:radial-gradient(ellipse at 50% 8%,#233b4d 0%,#0a121a 48%,#03070b 100%);backdrop-filter:blur(16px);animation:drawBackdropIn .55s ease both}
 .draw-overlay.is-closing{opacity:0;transition:opacity .25s ease}
@@ -876,7 +976,7 @@ body.vote-confirm-open{overflow:hidden}
   overflow:visible;opacity:.78;color:#b7c9d5;
 }
 #vote-categories .vote-track-panel .option .track-layout-icon path{
-  fill:none;stroke:currentColor;stroke-width:1.175;stroke-linecap:round;stroke-linejoin:round;
+  fill:none;stroke:currentColor;stroke-width:2.35;stroke-linecap:round;stroke-linejoin:round;
   vector-effect:non-scaling-stroke;
 }
 #vote-categories .vote-track-panel .option:has(input:checked) .track-layout-icon{
@@ -949,8 +1049,8 @@ body.vote-confirm-open{overflow:hidden}
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 22">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.22</strong>
+    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 23">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.23</strong>
     </div>
    </div>
   </div>
