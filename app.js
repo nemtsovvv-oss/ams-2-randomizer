@@ -427,7 +427,20 @@ function installExtraStyles() {
     .records-table .record-track-cell{font-weight:750;color:#e6edf2}
     .records-table .records-time{font-variant-numeric:tabular-nums;font-weight:850;color:#ffd29b}
     .record-time-value{display:inline-block;padding:4px 7px;border-radius:7px;background:rgba(255,151,62,.11);border:1px solid rgba(255,151,62,.2);white-space:nowrap}
-    .record-class-chip{display:inline-block;max-width:100%;padding:4px 6px;border-radius:6px;background:rgba(116,163,195,.13);border:1px solid rgba(116,163,195,.2);font-size:10px;line-height:1.25;color:#c5dbea;overflow-wrap:anywhere}
+    .record-class-cell{text-align:center}
+    .record-class-cell .car-class-emblem{display:inline-flex;align-items:center;justify-content:center;width:31px;height:29px;border:1px solid currentColor;border-radius:8px;font-size:9px;font-weight:950;letter-spacing:-.04em;position:relative;isolation:isolate;filter:drop-shadow(0 0 4px currentColor)}
+    .record-class-cell .car-class-emblem:before{content:"";position:absolute;inset:3px;border-radius:5px;background:#101a23;z-index:-1}
+    .record-class-cell .car-class-emblem.group-c{color:#9fc9ed}
+    .record-class-cell .car-class-emblem.gt1{color:#e7a69b}
+    .record-class-cell .car-class-emblem.gt-classics{color:#e7c47e}
+    .record-class-cell .car-class-emblem.lmp{color:#8bd4b8}
+    .record-class-cell .car-class-emblem.nascar{color:#e8b18b}
+    .record-class-cell .car-class-emblem.gt3{color:#8fc8df}
+    .record-class-cell .car-class-emblem.gt4{color:#b7b9e8}
+    .record-class-cell .car-class-emblem.generic{color:#b7c5d0}
+    .record-driver-name{font-weight:800;color:var(--driver-color);text-shadow:0 0 10px var(--driver-color)}
+    .records-table .records-time{color:#8df0a4;text-shadow:0 0 7px #55e87966,0 0 14px #35d96530}
+    .record-time-value{display:inline-block;padding:4px 7px;border-radius:7px;background:rgba(66,220,112,.09);border:1px solid rgba(105,242,143,.23);color:#9af5ad;white-space:nowrap;box-shadow:0 0 9px rgba(63,220,112,.12),inset 0 0 8px rgba(63,220,112,.045)}
     .record-history-dropdown{margin-top:16px;border:1px solid var(--line);border-radius:11px;background:rgba(10,20,29,.58);overflow:hidden}
     .record-history-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;cursor:pointer;list-style:none;font-size:13px;font-weight:800}
     .record-history-dropdown>summary::-webkit-details-marker{display:none}
@@ -1921,6 +1934,16 @@ function normalizeRecordClass(value) {
   return String(value || "").trim().toLocaleLowerCase("ru-RU");
 }
 
+function recordDriverColor(name) {
+  const palette = ["#f2a36f","#79c7b5","#91b8f0","#d49be8","#e6c46f","#e58d9d","#8dc6df","#b2d68b","#c4a7f2","#e3a77e"];
+  const key = String(name || "").trim().toLocaleLowerCase("ru-RU");
+  let hash = 0;
+  for (let index = 0; index < key.length; index++) {
+    hash = ((hash << 5) - hash + key.charCodeAt(index)) | 0;
+  }
+  return palette[Math.abs(hash) % palette.length];
+}
+
 function renderGT3Records() {
   const container = $("gt3-records-content");
   if (!container) return;
@@ -1972,8 +1995,8 @@ function renderGT3Records() {
             ${bestRecords.map((record,index) => `
               <tr class="record-row ${index % 2 ? "record-row-alt" : "record-row-base"}">
                 <td class="record-track-cell">${escapeHtml(record.track_name)}</td>
-                <td><span class="record-class-chip">${escapeHtml(record.class_name)}</span></td>
-                <td>${escapeHtml(record.driver_name)}</td>
+                <td class="record-class-cell"><span class="car-class-emblem ${carClassIdentity(record.class_name).tone}" title="${escapeHtml(record.class_name)}" aria-label="${escapeHtml(record.class_name)}">${escapeHtml(carClassIdentity(record.class_name).code)}</span></td>
+                <td><span class="record-driver-name" style="--driver-color:${recordDriverColor(record.driver_name)}">${escapeHtml(record.driver_name)}</span></td>
                 <td>${escapeHtml(record.car_name || "—")}</td>
                 <td class="records-time"><span class="record-time-value">${formatLapTime(record.lap_ms)}</span></td>
               </tr>
