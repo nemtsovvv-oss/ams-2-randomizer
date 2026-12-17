@@ -1039,6 +1039,55 @@ body.vote-confirm-open{overflow:hidden}
     0 0 25px 6px #39df6b44;
 }
 
+/* Results: class badges and condition tiles inherit the voting page's visual language. */
+#result-card .race-result-class-row{align-items:center;flex-wrap:wrap}
+#result-card .race-result-class-badge{display:flex;align-items:center;gap:9px;max-width:100%;min-width:0;padding:6px 10px 6px 7px;border:1px solid currentColor;border-radius:10px;background:linear-gradient(110deg,#ffffff0d,#ffffff03)}
+#result-card .race-result-class-badge .car-class-emblem{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:34px;border:1px solid currentColor;border-radius:9px;font-size:10px;font-weight:950;letter-spacing:-.04em;position:relative;isolation:isolate}
+#result-card .race-result-class-badge .car-class-emblem:before{content:"";position:absolute;inset:3px;border-radius:6px;background:#101a23;z-index:-1}
+#result-card .race-result-class-badge .car-class-emblem.group-c{color:#9fc9ed}
+#result-card .race-result-class-badge .car-class-emblem.gt1{color:#e7a69b}
+#result-card .race-result-class-badge .car-class-emblem.gt-classics{color:#e7c47e}
+#result-card .race-result-class-badge .car-class-emblem.lmp{color:#8bd4b8}
+#result-card .race-result-class-badge .car-class-emblem.nascar{color:#e8b18b}
+#result-card .race-result-class-badge .car-class-emblem.gt3{color:#8fc8df}
+#result-card .race-result-class-badge .car-class-emblem.gt4{color:#b7b9e8}
+#result-card .race-result-class-badge .car-class-emblem.generic{color:#b7c5d0}
+#result-card .race-result-class-copy strong{color:#f1f5f8;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+#result-card .race-result-class-badge.group-c{color:#9fc9ed}
+#result-card .race-result-class-badge.gt1{color:#e7a69b}
+#result-card .race-result-class-badge.gt-classics{color:#e7c47e}
+#result-card .race-result-class-badge.lmp{color:#8bd4b8}
+#result-card .race-result-class-badge.nascar{color:#e8b18b}
+#result-card .race-result-class-badge.gt3{color:#8fc8df}
+#result-card .race-result-class-badge.gt4{color:#b7b9e8}
+#result-card .race-result-class-badge.generic{color:#b7c5d0}
+#result-card .race-result-class-copy{display:grid;gap:2px;min-width:0}
+#result-card .race-result-class-copy strong{color:#f1f5f8;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+#result-card .race-result-spec{position:relative;isolation:isolate;overflow:hidden}
+#result-card .race-result-spec:before,#result-card .race-result-spec:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+#result-card .race-result-spec-copy{position:relative;z-index:1}
+#result-card .race-result-spec.weather-rain{border-color:#41677b;background:linear-gradient(115deg,#172d3b,#14232f)}
+#result-card .race-result-spec.weather-rain:before{inset:0;opacity:.65;background:repeating-linear-gradient(112deg,transparent 0 13px,#83c8e522 14px 15px,transparent 16px 27px)}
+#result-card .race-result-spec.weather-clear{border-color:#77643a;background:linear-gradient(115deg,#302b20,#1d2930)}
+#result-card .race-result-spec.weather-clear:after{right:-13px;top:-20px;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,#ffe49a55 0%,#f5c85b20 32%,transparent 70%)}
+#result-card .race-result-spec.weather-fog{border-color:#647784;background:linear-gradient(115deg,#29343b,#1b2932)}
+#result-card .race-result-spec.weather-fog:before{inset:0;background:repeating-linear-gradient(0deg,transparent 0 7px,#d5e0e522 8px 10px,transparent 11px 17px);opacity:.75}
+#result-card .race-result-spec.weather-cloud{border-color:#526773;background:linear-gradient(115deg,#25333c,#1a2933)}
+#result-card .race-result-spec.weather-cloud:after{right:8px;top:7px;width:43px;height:27px;opacity:.65;background:radial-gradient(ellipse at 28% 64%,#d5e1e9aa 0 24%,transparent 26%),radial-gradient(ellipse at 49% 42%,#d5e1e9bb 0 31%,transparent 33%),radial-gradient(ellipse at 72% 62%,#b8cbd7aa 0 25%,transparent 27%);filter:drop-shadow(0 2px 4px #08131b99)}
+#result-card .race-result-spec.time-morning{border-color:#a77a50;background:linear-gradient(115deg,#493522,#28313a 78%)}
+#result-card .race-result-spec.time-day{border-color:#9b8749;background:linear-gradient(115deg,#3b3926,#26333a 78%)}
+#result-card .race-result-spec.time-evening{border-color:#98634d;background:linear-gradient(115deg,#432d39,#282d3a 76%)}
+#result-card .race-result-spec.time-night{border-color:#536e9b;background:linear-gradient(115deg,#202d4a,#182633 78%)}
+#result-card .race-result-spec.damage-on{border-color:#536c56;background:linear-gradient(115deg,#23352b,#172a28)}
+#result-card .race-result-spec.damage-on:before{inset:0;background:linear-gradient(110deg,#c5ef9b12,transparent 42%)}
+#result-card .race-result-spec.damage-off{border-color:#5b5551;background:linear-gradient(115deg,#292a2b,#1b242b)}
+#result-card .race-result-spec.damage-off:before{inset:0;opacity:.55;background:repeating-linear-gradient(163deg,transparent 0 17px,#d7c6b522 18px 19px,transparent 20px 31px),linear-gradient(90deg,#c3b8a515,transparent 45%)}
+#result-card .race-result-spec.weather-rain .race-result-spec-icon{color:#a8dff4;background:#75b8d81a}
+#result-card .race-result-spec.weather-clear .race-result-spec-icon,#result-card .race-result-spec.time-day .race-result-spec-icon{color:#ffe49a;background:#f5c85b1a}
+#result-card .race-result-spec.weather-fog .race-result-spec-icon,#result-card .race-result-spec.weather-cloud .race-result-spec-icon{color:#d5e0e5;background:#d5e0e51a}
+#result-card .race-result-spec.damage-on .race-result-spec-icon{color:#b9f36b;background:#b9f36b18}
+#result-card .race-result-spec.damage-off .race-result-spec-icon{color:#c4b9ac;background:#c4b9ac18}
+@media(max-width:600px){#result-card .race-result-class-badge{max-width:100%}}
 </style>
 </head>
 <body>
@@ -1051,8 +1100,8 @@ body.vote-confirm-open{overflow:hidden}
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 26">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.26</strong>
+    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 27">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.27</strong>
     </div>
    </div>
   </div>
@@ -1218,56 +1267,3 @@ body.vote-confirm-open{overflow:hidden}
 <script src="app.js"></script>
 </body>
 </html>
-
-
-
-/* Results: class badges and condition tiles inherit the voting page's visual language. */
-#result-card .race-result-class-row{align-items:center;flex-wrap:wrap}
-#result-card .race-result-class-badge{display:flex;align-items:center;gap:9px;max-width:100%;min-width:0;padding:6px 10px 6px 7px;border:1px solid currentColor;border-radius:10px;background:linear-gradient(110deg,#ffffff0d,#ffffff03)}
-#result-card .race-result-class-badge .car-class-emblem{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:34px;border:1px solid currentColor;border-radius:9px;font-size:10px;font-weight:950;letter-spacing:-.04em;position:relative;isolation:isolate}
-#result-card .race-result-class-badge .car-class-emblem:before{content:"";position:absolute;inset:3px;border-radius:6px;background:#101a23;z-index:-1}
-#result-card .race-result-class-badge .car-class-emblem.group-c{color:#9fc9ed}
-#result-card .race-result-class-badge .car-class-emblem.gt1{color:#e7a69b}
-#result-card .race-result-class-badge .car-class-emblem.gt-classics{color:#e7c47e}
-#result-card .race-result-class-badge .car-class-emblem.lmp{color:#8bd4b8}
-#result-card .race-result-class-badge .car-class-emblem.nascar{color:#e8b18b}
-#result-card .race-result-class-badge .car-class-emblem.gt3{color:#8fc8df}
-#result-card .race-result-class-badge .car-class-emblem.gt4{color:#b7b9e8}
-#result-card .race-result-class-badge .car-class-emblem.generic{color:#b7c5d0}
-#result-card .race-result-class-copy strong{color:#f1f5f8;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
-#result-card .race-result-class-badge.group-c{color:#9fc9ed}
-#result-card .race-result-class-badge.gt1{color:#e7a69b}
-#result-card .race-result-class-badge.gt-classics{color:#e7c47e}
-#result-card .race-result-class-badge.lmp{color:#8bd4b8}
-#result-card .race-result-class-badge.nascar{color:#e8b18b}
-#result-card .race-result-class-badge.gt3{color:#8fc8df}
-#result-card .race-result-class-badge.gt4{color:#b7b9e8}
-#result-card .race-result-class-badge.generic{color:#b7c5d0}
-#result-card .race-result-class-copy{display:grid;gap:2px;min-width:0}
-#result-card .race-result-class-copy strong{color:#f1f5f8;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
-#result-card .race-result-spec{position:relative;isolation:isolate;overflow:hidden}
-#result-card .race-result-spec:before,#result-card .race-result-spec:after{content:"";position:absolute;z-index:-1;pointer-events:none}
-#result-card .race-result-spec-copy{position:relative;z-index:1}
-#result-card .race-result-spec.weather-rain{border-color:#41677b;background:linear-gradient(115deg,#172d3b,#14232f)}
-#result-card .race-result-spec.weather-rain:before{inset:0;opacity:.65;background:repeating-linear-gradient(112deg,transparent 0 13px,#83c8e522 14px 15px,transparent 16px 27px)}
-#result-card .race-result-spec.weather-clear{border-color:#77643a;background:linear-gradient(115deg,#302b20,#1d2930)}
-#result-card .race-result-spec.weather-clear:after{right:-13px;top:-20px;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,#ffe49a55 0%,#f5c85b20 32%,transparent 70%)}
-#result-card .race-result-spec.weather-fog{border-color:#647784;background:linear-gradient(115deg,#29343b,#1b2932)}
-#result-card .race-result-spec.weather-fog:before{inset:0;background:repeating-linear-gradient(0deg,transparent 0 7px,#d5e0e522 8px 10px,transparent 11px 17px);opacity:.75}
-#result-card .race-result-spec.weather-cloud{border-color:#526773;background:linear-gradient(115deg,#25333c,#1a2933)}
-#result-card .race-result-spec.weather-cloud:after{right:8px;top:7px;width:43px;height:27px;opacity:.65;background:radial-gradient(ellipse at 28% 64%,#d5e1e9aa 0 24%,transparent 26%),radial-gradient(ellipse at 49% 42%,#d5e1e9bb 0 31%,transparent 33%),radial-gradient(ellipse at 72% 62%,#b8cbd7aa 0 25%,transparent 27%);filter:drop-shadow(0 2px 4px #08131b99)}
-#result-card .race-result-spec.time-morning{border-color:#a77a50;background:linear-gradient(115deg,#493522,#28313a 78%)}
-#result-card .race-result-spec.time-day{border-color:#9b8749;background:linear-gradient(115deg,#3b3926,#26333a 78%)}
-#result-card .race-result-spec.time-evening{border-color:#98634d;background:linear-gradient(115deg,#432d39,#282d3a 76%)}
-#result-card .race-result-spec.time-night{border-color:#536e9b;background:linear-gradient(115deg,#202d4a,#182633 78%)}
-#result-card .race-result-spec.damage-on{border-color:#536c56;background:linear-gradient(115deg,#23352b,#172a28)}
-#result-card .race-result-spec.damage-on:before{inset:0;background:linear-gradient(110deg,#c5ef9b12,transparent 42%)}
-#result-card .race-result-spec.damage-off{border-color:#5b5551;background:linear-gradient(115deg,#292a2b,#1b242b)}
-#result-card .race-result-spec.damage-off:before{inset:0;opacity:.55;background:repeating-linear-gradient(163deg,transparent 0 17px,#d7c6b522 18px 19px,transparent 20px 31px),linear-gradient(90deg,#c3b8a515,transparent 45%)}
-#result-card .race-result-spec.weather-rain .race-result-spec-icon{color:#a8dff4;background:#75b8d81a}
-#result-card .race-result-spec.weather-clear .race-result-spec-icon,#result-card .race-result-spec.time-day .race-result-spec-icon{color:#ffe49a;background:#f5c85b1a}
-#result-card .race-result-spec.weather-fog .race-result-spec-icon,#result-card .race-result-spec.weather-cloud .race-result-spec-icon{color:#d5e0e5;background:#d5e0e51a}
-#result-card .race-result-spec.damage-on .race-result-spec-icon{color:#b9f36b;background:#b9f36b18}
-#result-card .race-result-spec.damage-off .race-result-spec-icon{color:#c4b9ac;background:#c4b9ac18}
-@media(max-width:600px){#result-card .race-result-class-badge{max-width:100%}}
-
