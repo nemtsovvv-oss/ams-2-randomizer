@@ -666,10 +666,13 @@ function renderVoteCategory(cat, extraClass = "") {
           .map(option => {
             const layout = cat === "track" ? trackLayoutSvg(option.label) : "";
             const visual = voteOptionClass(cat, option.label);
+            const classIdentity = cat === "car_class" ? carClassIdentity(option.label) : null;
+            const classEmblem = classIdentity ? `<span class="car-class-emblem ${classIdentity.tone}" aria-hidden="true">${classIdentity.code}</span>` : "";
+            const classHint = classIdentity ? `<small class="car-class-hint">${classIdentity.hint}</small>` : "";
             return `
-              <label class="option ${winners.includes(String(option.id)) ? "winning-option" : ""} ${cat === "track" ? "track-option" : ""} ${visual}">
+              <label class="option ${winners.includes(String(option.id)) ? "winning-option" : ""} ${cat === "track" ? "track-option" : ""} ${cat === "car_class" ? "vote-car-class-option" : ""} ${visual}">
                 <input type="checkbox" name="${cat}" value="${option.id}">
-                <span class="track-option-content"><span class="track-name">${escapeHtml(option.label)}</span>${layout}</span>
+                ${classEmblem}<span class="track-option-content"><span class="track-name">${escapeHtml(option.label)}</span>${layout}</span>${classHint}
               </label>
             `;
           }).join("") ||
@@ -994,13 +997,9 @@ function renderAdminOptions() {
     const icon=categoryIcons[cat]||"•";
     return `<div class="panel admin-category-panel"><h2><span class="category-icon">${icon}</span>${labels[cat]}</h2>
       <div class="admin-add-row"><input id="new-${cat}" maxlength="80" placeholder="Новый вариант"><button class="btn primary" data-add="${cat}">Добавить</button></div>
-      <div class="options admin-options">${categories.filter(option=>option.category===cat).map(option=>{
-        const identity = cat === "car_class" ? carClassIdentity(option.label) : null;
-        const emblem = identity ? `<span class="car-class-emblem ${identity.tone}" aria-hidden="true">${identity.code}</span>` : "";
-        const classHint = identity ? `<small class="car-class-hint">${identity.hint}</small>` : "";
-        return `
-        <div class="option admin-option ${cat === "car_class" ? "admin-car-class-option" : ""} ${option.active?"":"disabled-option"}">${emblem}<input type="checkbox" data-toggle-option="${option.id}" ${option.active?"checked":""} title="Активность варианта"><span class="admin-option-label"><span class="admin-option-name">${escapeHtml(option.label)}</span>${classHint}<small class="admin-option-status">${option.active?"Активен":"Отключён"}</small></span><button type="button" class="btn danger admin-delete" data-delete-option="${option.id}" aria-label="Удалить ${escapeHtml(option.label)}">×</button></div>`;
-      }).join("")||'<div class="muted">Вариантов пока нет</div>'}</div></div>`;
+      <div class="options admin-options">${categories.filter(option=>option.category===cat).map(option=>`
+        <div class="option admin-option ${option.active?"":"disabled-option"}"><input type="checkbox" data-toggle-option="${option.id}" ${option.active?"checked":""} title="Активность варианта"><span class="admin-option-label">${escapeHtml(option.label)}<small>${option.active?"Активен":"Отключён"}</small></span><button type="button" class="btn danger admin-delete" data-delete-option="${option.id}">×</button></div>
+      `).join("")||'<div class="muted">Вариантов пока нет</div>'}</div></div>`;
   }).join("");
 
   document.querySelectorAll("[data-add]").forEach(button => {
@@ -1016,7 +1015,6 @@ function renderAdminOptions() {
     button.onclick = () => deleteOption(button.dataset.deleteOption);
   });
 }
-
 async function addOption(cat) {
   if (!isAdmin) return;
 
