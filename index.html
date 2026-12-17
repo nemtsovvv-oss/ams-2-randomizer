@@ -585,6 +585,52 @@ input,select{background:#0b141c;border:1px solid var(--line);border-radius:9px;c
 
 
 
+
+/* Vote submission feedback */
+#submit-vote{
+  position:relative;
+  min-width:190px;
+  min-height:46px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  overflow:hidden;
+  transition:background .28s ease,border-color .28s ease,box-shadow .28s ease,transform .22s ease,opacity .2s ease;
+}
+#submit-vote:active:not(:disabled){transform:scale(.97)}
+#submit-vote.vote-loading{
+  color:#eaf2e7;
+  border-color:#8fbf58;
+  background:linear-gradient(110deg,#263c2a,#354d2d,#263c2a);
+  background-size:200% 100%;
+  animation:vote-loading-shimmer 1.25s ease-in-out infinite;
+  cursor:wait;
+}
+.vote-spinner{
+  width:16px;height:16px;flex:0 0 16px;
+  border:2px solid #d8e8cc55;
+  border-top-color:#c9f58d;
+  border-radius:50%;
+  animation:vote-spinner-turn .72s linear infinite;
+}
+#submit-vote.vote-success{
+  color:#172315;
+  border-color:#c7f58c;
+  background:linear-gradient(135deg,#d1ff91,#a9e66c);
+  box-shadow:0 0 0 1px #c9f58c55,0 0 26px #a8e66c35;
+  animation:vote-success-pop .42s cubic-bezier(.2,.9,.25,1.25) both;
+}
+.vote-check{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#submit-vote.vote-success .vote-check{animation:vote-check-draw .38s ease-out both}
+@keyframes vote-spinner-turn{to{transform:rotate(360deg)}}
+@keyframes vote-loading-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes vote-success-pop{0%{transform:scale(.96);filter:brightness(1)}55%{transform:scale(1.035);filter:brightness(1.12)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes vote-check-draw{from{opacity:0;transform:scale(.55) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){
+  #submit-vote,#submit-vote.vote-loading,#submit-vote.vote-success,.vote-spinner,#submit-vote.vote-success .vote-check{animation:none;transition:none}
+}
+
 </style>
 </head>
 <body>
