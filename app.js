@@ -278,9 +278,14 @@ function installExtraStyles() {
   const style = document.createElement("style");
   style.id = "extra-styles";
   style.textContent = `
-    .voter-list{display:grid;gap:10px;margin-top:14px}
-    .voter-card{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0d1720}
-    .voter-name{font-weight:800;margin-bottom:5px}
+    .voter-list{display:grid;gap:7px;margin-top:14px}
+    .voter-card{border:1px solid var(--line);border-radius:10px;background:#0d1720;overflow:hidden}
+    .voter-name{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;font-weight:800;cursor:pointer;list-style:none}
+    .voter-name::-webkit-details-marker{display:none}
+    .voter-name:after{content:"+";color:var(--muted);font-size:18px;font-weight:500;line-height:1}
+    .voter-card[open]>.voter-name{border-bottom:1px solid var(--line)}
+    .voter-card[open]>.voter-name:after{content:"−";color:var(--accent)}
+    .voter-details{padding:11px 12px 12px}
     .voter-time{font-size:11px;color:var(--accent);margin-bottom:9px}
     .voter-picks{display:grid;gap:5px;font-size:13px;color:var(--muted)}
     .voter-picks strong{color:var(--text)}
@@ -1220,18 +1225,20 @@ async function loadAdminVoters() {
     }).join("");
 
     return `
-      <div class="voter-card">
-        <div class="voter-name">${escapeHtml(vote.nickname)}</div>
-        <div class="voter-time">
-          Проголосовал: ${escapeHtml(formatVoteTime(vote.voted_at))}
+      <details class="voter-card">
+        <summary class="voter-name">${escapeHtml(vote.nickname)}</summary>
+        <div class="voter-details">
+          <div class="voter-time">
+            Проголосовал: ${escapeHtml(formatVoteTime(vote.voted_at))}
+          </div>
+          <div class="voter-picks">${picks}</div>
+          <div class="voter-actions">
+            <button class="btn danger" data-delete-vote="${encodeURIComponent(vote.nickname)}">
+              Удалить голос
+            </button>
+          </div>
         </div>
-        <div class="voter-picks">${picks}</div>
-        <div class="voter-actions">
-          <button class="btn danger" data-delete-vote="${encodeURIComponent(vote.nickname)}">
-            Удалить голос
-          </button>
-        </div>
-      </div>
+      </details>
     `;
   }).join("");
 
@@ -2517,10 +2524,12 @@ async function loadVoteStats() {
     }).join("");
 
     return `
-      <div class="voter-card">
-        <div class="voter-name">${escapeHtml(vote.nickname)}</div>
-        <div class="voter-picks">${picks}</div>
-      </div>
+      <details class="voter-card">
+        <summary class="voter-name">${escapeHtml(vote.nickname)}</summary>
+        <div class="voter-details">
+          <div class="voter-picks">${picks}</div>
+        </div>
+      </details>
     `;
   }).join("");
 
