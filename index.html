@@ -847,6 +847,31 @@ body.vote-confirm-open{overflow:hidden}
   border-color:var(--accent);
 }
 
+
+/* Compact track outlines: right aligned inside each voting button */
+#vote-categories .vote-track-panel .option .track-option-content{
+  display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;width:100%;
+}
+#vote-categories .vote-track-panel .option .track-name{
+  flex:1 1 auto;min-width:0;width:auto;
+}
+#vote-categories .vote-track-panel .option .track-layout-icon{
+  display:block;flex:0 0 34px;width:34px;height:25px;margin-left:auto;
+  overflow:visible;opacity:.78;color:#b7c9d5;
+}
+#vote-categories .vote-track-panel .option .track-layout-icon path{
+  fill:none;stroke:currentColor;stroke-width:2.35;stroke-linecap:round;stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+#vote-categories .vote-track-panel .option:has(input:checked) .track-layout-icon{
+  color:var(--accent);opacity:1;filter:drop-shadow(0 0 3px #b9f36b55);
+}
+.vote-confirm-value .track-layout-icon{flex:0 0 34px;width:34px;height:23px;color:#aebfca;opacity:.8}
+.vote-confirm-value .track-layout-icon path{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){
+  #vote-categories .vote-track-panel .option .track-layout-icon{flex-basis:29px;width:29px;height:22px}
+}
+
 </style>
 </head>
 <body>
@@ -859,8 +884,8 @@ body.vote-confirm-open{overflow:hidden}
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 03">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.03</strong>
+    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 04">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.04</strong>
     </div>
    </div>
   </div>
