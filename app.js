@@ -327,6 +327,13 @@ function installExtraStyles() {
     .records-table .records-time{white-space:nowrap;text-align:right}
     .records-sort-button{display:inline-flex;align-items:center;gap:2px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:850;text-transform:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap}
     .records-sort-button span{opacity:.7;font-size:11px}
+    .records-table-wrap{overflow:hidden!important;width:100%;max-width:100%}
+    .records-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+    .records-table th,.records-table td{padding-left:4px!important;padding-right:4px!important;box-sizing:border-box}
+    .records-table td:last-child,.records-table th:last-child{white-space:nowrap;text-align:right}
+    .record-time-value{max-width:100%;padding:2px 3px!important;font-size:10px!important;letter-spacing:-.045em;box-sizing:border-box}
+    .record-driver-name{text-shadow:none!important}
+
     .records-table{width:100%;min-width:0;table-layout:fixed}
     .records-table th,.records-table td{padding:8px 6px;font-size:12px;overflow-wrap:anywhere;word-break:normal}
     .records-table th{font-size:9px;letter-spacing:.04em}
