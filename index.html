@@ -1051,8 +1051,8 @@ body.vote-confirm-open{overflow:hidden}
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 25">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.25</strong>
+    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 26">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.26</strong>
     </div>
    </div>
   </div>
@@ -1224,7 +1224,17 @@ body.vote-confirm-open{overflow:hidden}
 /* Results: class badges and condition tiles inherit the voting page's visual language. */
 #result-card .race-result-class-row{align-items:center;flex-wrap:wrap}
 #result-card .race-result-class-badge{display:flex;align-items:center;gap:9px;max-width:100%;min-width:0;padding:6px 10px 6px 7px;border:1px solid currentColor;border-radius:10px;background:linear-gradient(110deg,#ffffff0d,#ffffff03)}
-#result-card .race-result-class-badge .car-class-emblem{display:grid;place-items:center;flex:0 0 36px;width:36px;height:34px;border:1px solid currentColor;border-radius:9px;font-size:10px;font-weight:950;letter-spacing:-.04em}
+#result-card .race-result-class-badge .car-class-emblem{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:34px;border:1px solid currentColor;border-radius:9px;font-size:10px;font-weight:950;letter-spacing:-.04em;position:relative;isolation:isolate}
+#result-card .race-result-class-badge .car-class-emblem:before{content:"";position:absolute;inset:3px;border-radius:6px;background:#101a23;z-index:-1}
+#result-card .race-result-class-badge .car-class-emblem.group-c{color:#9fc9ed}
+#result-card .race-result-class-badge .car-class-emblem.gt1{color:#e7a69b}
+#result-card .race-result-class-badge .car-class-emblem.gt-classics{color:#e7c47e}
+#result-card .race-result-class-badge .car-class-emblem.lmp{color:#8bd4b8}
+#result-card .race-result-class-badge .car-class-emblem.nascar{color:#e8b18b}
+#result-card .race-result-class-badge .car-class-emblem.gt3{color:#8fc8df}
+#result-card .race-result-class-badge .car-class-emblem.gt4{color:#b7b9e8}
+#result-card .race-result-class-badge .car-class-emblem.generic{color:#b7c5d0}
+#result-card .race-result-class-copy strong{color:#f1f5f8;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
 #result-card .race-result-class-badge.group-c{color:#9fc9ed}
 #result-card .race-result-class-badge.gt1{color:#e7a69b}
 #result-card .race-result-class-badge.gt-classics{color:#e7c47e}
@@ -1235,7 +1245,6 @@ body.vote-confirm-open{overflow:hidden}
 #result-card .race-result-class-badge.generic{color:#b7c5d0}
 #result-card .race-result-class-copy{display:grid;gap:2px;min-width:0}
 #result-card .race-result-class-copy strong{color:#f1f5f8;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
-#result-card .race-result-class-copy small{color:#9aabb8;font-size:9px}
 #result-card .race-result-spec{position:relative;isolation:isolate;overflow:hidden}
 #result-card .race-result-spec:before,#result-card .race-result-spec:after{content:"";position:absolute;z-index:-1;pointer-events:none}
 #result-card .race-result-spec-copy{position:relative;z-index:1}
