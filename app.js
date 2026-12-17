@@ -2365,8 +2365,16 @@ async function loadResult() {
               <div class="race-result-index">0${index + 1} <span>—</span> 02</div>
             </div>
 
-            <div class="race-result-track-label">ТРАССА</div>
-            <h2 class="race-result-track">${escapeHtml(trackName)}</h2>
+            <div class="race-result-track-hero">
+              <div class="race-result-track-copy">
+                <div class="race-result-track-label"><span></span> ТРАССА / CIRCUIT</div>
+                <h2 class="race-result-track">${escapeHtml(trackName)}</h2>
+                <div class="race-result-track-caption">AMS2 · RACE CONFIGURATION</div>
+              </div>
+              <div class="race-result-track-map ${trackLayoutSvg(trackName) ? "has-layout" : "no-layout"}">
+                ${trackLayoutSvg(trackName) || '<div class="track-map-fallback"><span>AMS</span><small>TRACK MAP</small></div>'}
+              </div>
+            </div>
             <div class="race-result-class-row">
               <span class="race-result-class-label">КЛАСС АВТОМОБИЛЕЙ</span>
               <span class="race-result-class ${gt3 ? "is-gt3" : ""}">${escapeHtml(carClass)}</span>
