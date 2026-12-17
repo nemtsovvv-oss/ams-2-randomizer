@@ -418,6 +418,16 @@ function installExtraStyles() {
       font-size:12px;
     }
     .event-history-actions{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap}
+    .archived-event-editor{width:min(760px,calc(100vw - 28px));max-height:88vh;overflow:auto}
+    .archived-event-form{gap:10px}
+    .archived-edit-note{font-size:11px;line-height:1.45;color:var(--muted);padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#0d1720}
+    .archived-edit-race{border:1px solid var(--line);border-radius:11px;padding:11px;background:#0d1720}
+    .archived-edit-race h3{margin:0 0 9px;font-size:14px}
+    .archived-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .archived-edit-field{display:grid;gap:5px;min-width:0;font-size:11px;color:var(--muted)}
+    .archived-edit-field select{width:100%;min-width:0;padding:9px 28px 9px 9px;border:1px solid var(--line);border-radius:8px;background:#111e29;color:var(--text);font:inherit;font-size:12px}
+    @media(max-width:600px){.archived-edit-grid{grid-template-columns:1fr}.archived-event-editor{padding:16px}}
+
     .event-form{display:grid;gap:9px}
     .event-form-label{font-size:12px;font-weight:750;color:var(--muted);margin-top:5px}
     .event-form input{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1720;color:var(--text);font:inherit}
@@ -2680,7 +2690,7 @@ async function loadHistory() {
         </div>
         ${isAdmin ? `
           <div class="event-history-actions">
-            <button class="btn" data-rename-event="${event.id}">Переименовать</button>
+            <button class="btn primary" data-edit-event="${event.id}">Изменить вечер</button>
             <button class="btn danger" data-delete-event="${event.id}">Удалить</button>
           </div>
         ` : ""}
@@ -2688,12 +2698,95 @@ async function loadHistory() {
     `;
   }).join("") || '<div class="muted">История пока пуста</div>';
 
-  document.querySelectorAll("[data-rename-event]").forEach(button => {
-    button.onclick = () => renameArchivedEvent(button.dataset.renameEvent);
+  document.querySelectorAll("[data-edit-event]").forEach(button => {
+    button.onclick = () => editArchivedEvent(button.dataset.editEvent);
   });
   document.querySelectorAll("[data-delete-event]").forEach(button => {
     button.onclick = () => deleteArchivedEvent(button.dataset.deleteEvent);
   });
+}
+
+
+function showArchivedEventEditor(event) {
+  return new Promise(resolve => {
+    const backdrop = document.createElement("div");
+    backdrop.className = "ui-dialog-backdrop";
+    const dialog = document.createElement("section");
+    dialog.className = "ui-dialog archived-event-editor";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    const categoriesToEdit = ["track", "car_class", "weather", "time_of_day", "damage"];
+    const titles = {track:"Трасса",car_class:"Класс автомобиля",weather:"Погода",time_of_day:"Время суток",damage:"Повреждения"};
+    const result = event.result || {};
+    const selectMarkup = (category, raceIndex) => {
+      const current = resultValues(result[category])[raceIndex] ?? "";
+      const options = categories.filter(option => option.category === category).map(option => {
+        const selected = String(option.id) === String(current) ? "selected" : "";
+        const inactive = option.active ? "" : " · отключён";
+        return '<option value="' + escapeHtml(option.id) + '" ' + selected + '>' + escapeHtml(option.label + inactive) + '</option>';
+      }).join("");
+      return '<label class="archived-edit-field"><span>' + titles[category] + '</span><select data-archived-category="' + category + '" data-archived-race="' + raceIndex + '"><option value="">Не указано</option>' + options + '</select></label>';
+    };
+    dialog.innerHTML =
+      '<h2 class="ui-dialog-title">Редактирование вечера</h2><form class="event-form archived-event-form">' +
+      '<label class="event-form-label" for="archived-event-title">Название</label><input id="archived-event-title" maxlength="80" required value="' + escapeHtml(event.title || "") + '">' +
+      '<label class="event-form-label" for="archived-event-date">Дата вечера</label><input id="archived-event-date" type="date" required value="' + escapeHtml(eventDateInputValue(event.created_at)) + '">' +
+      '<div class="archived-edit-note">Укажи фактические параметры, на которых вы действительно провели каждую гонку. Изменения повлияют на историю и таблицу хот-лапов.</div>' +
+      [0,1].map(index => '<section class="archived-edit-race"><h3>Гонка ' + (index + 1) + '</h3><div class="archived-edit-grid">' + categoriesToEdit.map(category => selectMarkup(category,index)).join("") + '</div></section>').join("") +
+      '<div class="ui-dialog-actions"><button class="ui-dialog-btn" type="button" data-cancel>Отмена</button><button class="ui-dialog-btn primary" type="submit">Сохранить изменения</button></div></form>';
+    backdrop.appendChild(dialog);
+    document.body.appendChild(backdrop);
+    const finish = value => { backdrop.remove(); resolve(value); };
+    dialog.querySelector("[data-cancel]").onclick = () => finish(null);
+    backdrop.onclick = e => { if (e.target === backdrop) finish(null); };
+    dialog.querySelector("form").onsubmit = e => {
+      e.preventDefault();
+      const values = {title:dialog.querySelector("#archived-event-title").value.trim(),date:dialog.querySelector("#archived-event-date").value,result:{}};
+      if (!values.title || !values.date) return;
+      categoriesToEdit.forEach(category => {
+        values.result[category] = [0,1].map(index => dialog.querySelector('[data-archived-category="' + category + '"][data-archived-race="' + index + '"]').value || null);
+      });
+      finish(values);
+    };
+    dialog.querySelector("#archived-event-title").focus();
+  });
+}
+
+async function editArchivedEvent(eventId) {
+  if (!isAdmin || !eventId) return;
+  const {data:event,error} = await sb.from("events").select("id,title,created_at,result,is_current").eq("id",eventId).maybeSingle();
+  if (error || !event) {
+    showNotice("Не удалось загрузить вечер для редактирования: " + (error?.message || "вечер не найден"));
+    return;
+  }
+  if (event.is_current) {
+    showNotice("Редактирование доступно только для завершённых вечеров.");
+    return;
+  }
+  const values = await showArchivedEventEditor(event);
+  if (!values) return;
+  const createdAt = new Date(values.date + "T12:00:00+05:00").toISOString();
+  const {error:updateError} = await sb.from("events").update({title:values.title,created_at:createdAt,result:values.result}).eq("id",eventId).eq("is_current",false);
+  if (updateError) {
+    showNotice("Не удалось сохранить вечер: " + updateError.message);
+    return;
+  }
+  for (let index = 0; index < 2; index++) {
+    const trackId = values.result.track[index];
+    const track = categories.find(option => option.category === "track" && String(option.id) === String(trackId));
+    if (!track) continue;
+    const {error:trackError} = await sb.from("gt3_race_results").update({track_name:track.label}).eq("event_id",eventId).eq("race_number",index + 1);
+    if (trackError) {
+      console.error("Не удалось синхронизировать трассу хот-лапов",trackError);
+      showNotice("Вечер сохранён, но не удалось обновить трассу в одной из записей хот-лапов: " + trackError.message);
+      await loadHistory();
+      await loadGT3Records();
+      return;
+    }
+  }
+  await loadHistory();
+  await loadGT3Records();
+  showNotice("Старый вечер обновлён. История и хот-лап таблицы пересчитаны.");
 }
 
 async function deleteArchivedEvent(eventId) {
