@@ -603,6 +603,49 @@ async function init() {
 }
 
 const categoryIcons = {track:"🏁",car_class:"🚘",weather:"🌦️",time_of_day:"🌇",damage:"🔧"};
+
+function trackCountryFlag(trackName) {
+  const name = String(trackName || "").toLowerCase();
+  const countryRules = [
+    [/interlagos|cascavel|curitiba|guapore|goiania|velocitta|taruma|brasilia|velopark|brazil|brasil/, "🇧🇷"],
+    [/kyalami|south africa/, "🇿🇦"],
+    [/bathurst|mount panorama|adelaide|surfers paradise|australia/, "🇦🇺"],
+    [/silverstone|brands hatch|donington|snetterton|oulton|cadwell|knockhill|goodwood|thruxton|british|uk\b|england/, "🇬🇧"],
+    [/monza|imola|mugello|vallelunga|misano|italy|italia/, "🇮🇹"],
+    [/barcelona|jerez|jarama|motorland|spain|espana/, "🇪🇸"],
+    [/estoril|algarve|portimao|portugal/, "🇵🇹"],
+    [/spa|zolder|belgium/, "🇧🇪"],
+    [/zandvoort|ass(en)?|netherlands|dutch/, "🇳🇱"],
+    [/hockenheim|n[uü]rburgring|nordschleife|oschersleben|sachsenring|lausitzring|germany|deutschland/, "🇩🇪"],
+    [/daytona|sebring|road america|watkins glen|long beach|laguna seca|indianapolis|homestead|cleveland|st\. petersburg|road atlanta|vir|sonoma|fontana|usa|united states/, "🇺🇸"],
+    [/le mans|paul ricard|dijon|magny|france/, "🇫🇷"],
+    [/fuji|suzuka|okayama|japan/, "🇯🇵"],
+    [/shanghai|china/, "🇨🇳"],
+    [/red bull ring|spielberg|austria|osterreich/, "🇦🇹"],
+    [/istanbul|turkey|t[uü]rkiye/, "🇹🇷"],
+    [/monaco/, "🇲🇨"],
+    [/singapore/, "🇸🇬"],
+    [/canada|montreal|mosport/, "🇨🇦"]
+  ];
+  return countryRules.find(([pattern]) => pattern.test(name))?.[1] || "";
+}
+
+function voteOptionClass(category, label) {
+  const name = String(label || "").toLowerCase();
+  if (category === "weather") {
+    if (/дожд|ливен|rain|storm|wet/.test(name)) return "weather-rain";
+    if (/туман|fog|mist/.test(name)) return "weather-fog";
+    if (/ясн|солнеч|clear|sunny|fine/.test(name)) return "weather-clear";
+    return "weather-cloud";
+  }
+  if (category === "damage") {
+    return /выкл|отключ|без повреж|off|none|no damage/.test(name)
+      ? "damage-off"
+      : "damage-on";
+  }
+  return "";
+}
+
 function renderVoteCategory(cat, extraClass = "") {
   const winners = resultValues(currentEvent?.result?.[cat]).map(String);
   const icon = categoryIcons[cat] || "•";
@@ -612,12 +655,16 @@ function renderVoteCategory(cat, extraClass = "") {
       <div class="options">
         ${categories
           .filter(option => option.category === cat && option.active)
-          .map(option => `
-            <label class="option ${winners.includes(String(option.id)) ? "winning-option" : ""}">
-              <input type="checkbox" name="${cat}" value="${option.id}">
-              <span>${escapeHtml(option.label)}</span>
-            </label>
-          `).join("") ||
+          .map(option => {
+            const flag = cat === "track" ? trackCountryFlag(option.label) : "";
+            const visual = voteOptionClass(cat, option.label);
+            return `
+              <label class="option ${winners.includes(String(option.id)) ? "winning-option" : ""} ${cat === "track" ? "track-option" : ""} ${visual}">
+                <input type="checkbox" name="${cat}" value="${option.id}">
+                <span>${flag ? `<span class="track-flag" aria-hidden="true">${flag}</span>` : ""}${escapeHtml(option.label)}</span>
+              </label>
+            `;
+          }).join("") ||
           '<div class="muted">Пока нет активных вариантов</div>'}
       </div>
     </div>
@@ -685,34 +732,70 @@ async function loadVotesCount() {
   $("vote-count").textContent = (count || 0) + " голосов";
 }
 
-$("submit-vote").onclick = async () => {
-  if (!currentEvent || !isOpen) return;
-
-  const button = $("submit-vote");
-  const nickname = $("nickname").value.trim();
-
-  if (!nickname) {
-    showNotice("Введи ник");
-    return;
-  }
-
+function collectVoteSelections() {
   const selections = {};
-
   for (const cat of categoryOrder) {
-    const checked = [
-      ...document.querySelectorAll(`input[name="${cat}"]:checked`)
-    ].map(element => element.value);
-
-    selections[cat] = checked.length === 1
-      ? [checked[0], checked[0]]
-      : checked;
+    const checked = [...document.querySelectorAll(`input[name="${cat}"]:checked`)]
+      .map(element => element.value);
+    selections[cat] = checked.length === 1 ? [checked[0], checked[0]] : checked;
   }
+  return selections;
+}
 
-  if (!categoryOrder.some(cat => selections[cat].length > 0)) {
-    showNotice("Выбери хотя бы один вариант.");
-    return;
-  }
+function renderVoteConfirmation(selections, nickname) {
+  const backdrop = document.createElement("div");
+  backdrop.className = "vote-confirm-backdrop";
+  backdrop.innerHTML = `
+    <section class="vote-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="vote-confirm-title">
+      <div class="vote-confirm-kicker">AMS2 / RACE NIGHT</div>
+      <div class="vote-confirm-mark" aria-hidden="true">✓</div>
+      <h2 id="vote-confirm-title">Проверь свой выбор</h2>
+      <p class="vote-confirm-intro">Голос будет отправлен от имени <strong>${escapeHtml(nickname)}</strong>.</p>
+      <div class="vote-confirm-list">
+        ${categoryOrder.map(cat => {
+          const ids = selections[cat] || [];
+          const unique = [...new Set(ids)];
+          const rows = unique.length
+            ? unique.map(id => {
+                const count = ids.filter(value => value === id).length;
+                const flag = cat === "track" ? trackCountryFlag(optionLabel(id)) : "";
+                return `<div class="vote-confirm-value">${flag ? `<span>${flag}</span>` : ""}<strong>${escapeHtml(optionLabel(id))}</strong>${count > 1 ? '<small>×2 голоса</small>' : ""}</div>`;
+              }).join("")
+            : '<div class="vote-confirm-empty">Не выбрано</div>';
+          return `<div class="vote-confirm-category"><span>${labels[cat]}</span><div>${rows}</div></div>`;
+        }).join("")}
+      </div>
+      <div class="vote-confirm-actions">
+        <button type="button" class="vote-confirm-edit">Изменить выбор</button>
+        <button type="button" class="vote-confirm-submit">Подтвердить</button>
+      </div>
+    </section>
+  `;
+  document.body.appendChild(backdrop);
+  document.body.classList.add("vote-confirm-open");
+  return new Promise(resolve => {
+    const finish = value => {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("vote-confirm-open");
+      backdrop.classList.add("is-closing");
+      setTimeout(() => backdrop.remove(), 160);
+      resolve(value);
+    };
+    const onKey = event => {
+      if (event.key === "Escape") finish(false);
+      if (event.key === "Enter") finish(true);
+    };
+    backdrop.querySelector(".vote-confirm-edit").addEventListener("click", () => finish(false));
+    backdrop.querySelector(".vote-confirm-submit").addEventListener("click", () => finish(true));
+    backdrop.addEventListener("click", event => {
+      if (event.target === backdrop) finish(false);
+    });
+    document.addEventListener("keydown", onKey);
+    backdrop.querySelector(".vote-confirm-submit").focus();
+  });
+}
 
+async function sendVote(selections, nickname, button) {
   button.disabled = true;
   button.classList.remove("vote-success");
   button.classList.add("vote-loading");
@@ -751,19 +834,15 @@ $("submit-vote").onclick = async () => {
 
   if (error) {
     resetVoteButton();
-
     if (error.code === "23505") {
       showNotice("Вы уже проголосовали. Повторно голосовать нельзя.");
     } else {
       showNotice("Не удалось сохранить голос: " + error.message);
     }
-
     return;
   }
 
-  document.querySelectorAll("#vote-categories input")
-    .forEach(input => input.disabled = true);
-
+  document.querySelectorAll("#vote-categories input").forEach(input => input.disabled = true);
   $("nickname").disabled = true;
   button.classList.remove("vote-loading");
   button.classList.add("vote-success");
@@ -772,10 +851,29 @@ $("submit-vote").onclick = async () => {
   await new Promise(resolve => setTimeout(resolve, 850));
   await loadVotesCount();
   await loadVoteStats();
-
   tab("result");
-
   showNotice("Голос сохранён.");
+}
+
+$("submit-vote").onclick = async () => {
+  if (!currentEvent || !isOpen) return;
+
+  const button = $("submit-vote");
+  const nickname = $("nickname").value.trim();
+  if (!nickname) {
+    showNotice("Введи ник");
+    return;
+  }
+
+  const selections = collectVoteSelections();
+  if (!categoryOrder.some(cat => selections[cat].length > 0)) {
+    showNotice("Выбери хотя бы один вариант.");
+    return;
+  }
+
+  const confirmed = await renderVoteConfirmation(selections, nickname);
+  if (!confirmed) return;
+  await sendVote(selections, nickname, button);
 };
 
 $("login").onclick = async () => {
