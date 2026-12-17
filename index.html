@@ -694,6 +694,159 @@ body.vote-confirm-open{overflow:hidden}
 .track-flag{display:inline-grid;place-items:center;flex:0 0 auto;width:19px;height:14px;font-size:15px;line-height:1;border-radius:2px;filter:saturate(.9);box-shadow:0 1px 3px #0006}
 #vote-categories .vote-track-panel .option>span{gap:7px}
 
+
+/* Refined option layout and more expressive category themes */
+#vote-categories .vote-track-panel .option{
+  display:flex;align-items:center;gap:9px;min-height:43px;padding:8px 10px;
+}
+#vote-categories .vote-track-panel .option .track-option-content{
+  display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;width:100%;
+}
+#vote-categories .vote-track-panel .option .track-flag{
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 20px;width:20px;height:15px;min-width:20px;
+  font-size:16px;line-height:1;white-space:nowrap;
+}
+#vote-categories .vote-track-panel .option .track-name{
+  display:block;flex:1 1 auto;min-width:0;width:0;
+  line-height:1.25;overflow-wrap:anywhere;word-break:normal;
+}
+#vote-categories .vote-track-panel .option input{flex:0 0 auto}
+
+/* Damage ON = damaged / OFF = clean */
+#vote-categories .option.damage-on{
+  border-color:#8b554b;
+  background:linear-gradient(120deg,#3b2928 0%,#25272b 58%,#1b242b 100%);
+  box-shadow:inset 0 1px #ffffff0a;
+}
+#vote-categories .option.damage-on:before{
+  opacity:.95;
+  background:
+    linear-gradient(132deg,transparent 0 27%,#e0c2a51b 27.3% 27.8%,transparent 28.2% 100%),
+    repeating-linear-gradient(164deg,transparent 0 11px,#d7b49b24 12px 13px,transparent 14px 25px),
+    linear-gradient(90deg,#d77d5c18,transparent 55%);
+}
+#vote-categories .option.damage-on:after{
+  content:"";position:absolute;z-index:1;right:10px;top:8px;width:31px;height:25px;
+  opacity:.85;pointer-events:none;
+  background:
+    linear-gradient(125deg,transparent 44%,#e4c0a5aa 46%,transparent 50%),
+    linear-gradient(72deg,transparent 40%,#d9ad91aa 43%,transparent 47%);
+  clip-path:polygon(0 0,100% 8%,80% 35%,100% 52%,55% 100%,39% 65%,0 76%,23% 39%);
+}
+#vote-categories .option.damage-off{
+  border-color:#536c56;
+  background:linear-gradient(120deg,#24372d,#172a28);
+  box-shadow:inset 0 1px #d8f5d00a;
+}
+#vote-categories .option.damage-off:before,
+#vote-categories .option.damage-off:after{content:none}
+
+/* Weather: cloud detail, stronger rain drops, warm sun, layered fog */
+#vote-categories .option.weather-rain{
+  border-color:#5b91aa;
+  background:linear-gradient(115deg,#1b4052,#172b3a 72%);
+  box-shadow:inset 0 0 22px #6fc4ed0c;
+}
+#vote-categories .option.weather-rain:before{
+  opacity:.95;
+  background:repeating-linear-gradient(108deg,transparent 0 9px,#9bdcf044 10px 12px,transparent 13px 23px);
+}
+#vote-categories .option.weather-rain:after{
+  width:28px;height:31px;right:9px;top:5px;opacity:.9;
+  background:
+    radial-gradient(ellipse at 25% 24%,#bcecff 0 2px,transparent 3px),
+    radial-gradient(ellipse at 75% 60%,#83cce9 0 2.5px,transparent 3.5px),
+    radial-gradient(ellipse at 30% 90%,#83cce9 0 2px,transparent 3px);
+}
+#vote-categories .option.weather-clear{
+  border-color:#a18443;
+  background:linear-gradient(115deg,#40351f,#29303a 82%);
+  box-shadow:inset 0 0 24px #ffd66a12;
+}
+#vote-categories .option.weather-clear:after{
+  right:-3px;top:-24px;width:88px;height:88px;
+  background:radial-gradient(circle,#ffe49a88 0%,#f5c85b38 30%,#f5c85b0c 57%,transparent 72%);
+}
+#vote-categories .option.weather-fog{
+  border-color:#8498a5;
+  background:linear-gradient(115deg,#35434b,#202e38);
+}
+#vote-categories .option.weather-fog:before{
+  opacity:1;
+  background:repeating-linear-gradient(0deg,transparent 0 5px,#e2edf033 6px 9px,transparent 10px 15px);
+}
+#vote-categories .option.weather-cloud{
+  border-color:#647b8d;
+  background:linear-gradient(115deg,#334451 0%,#263744 55%,#1b2b37 100%);
+  box-shadow:inset 0 0 20px #c3d7e20c;
+}
+#vote-categories .option.weather-cloud:before{
+  content:"";position:absolute;z-index:1;right:8px;top:7px;width:43px;height:27px;
+  pointer-events:none;opacity:.75;
+  background:
+    radial-gradient(ellipse at 28% 64%,#d5e1e9aa 0 24%,transparent 26%),
+    radial-gradient(ellipse at 49% 42%,#d5e1e9bb 0 31%,transparent 33%),
+    radial-gradient(ellipse at 72% 62%,#b8cbd7aa 0 25%,transparent 27%);
+  filter:drop-shadow(0 2px 4px #08131b99);
+}
+#vote-categories .option.weather-cloud:after{
+  content:"";position:absolute;z-index:1;right:13px;bottom:7px;width:34px;height:2px;
+  border-radius:50%;background:#d4e1e944;filter:blur(2px);pointer-events:none;
+}
+
+/* Time of day: dusk, daylight, sunrise and night */
+#vote-categories .option.time-morning{
+  border-color:#a77a50;
+  background:linear-gradient(115deg,#493522,#28313a 78%);
+}
+#vote-categories .option.time-morning:after{
+  content:"";position:absolute;z-index:1;right:9px;bottom:-15px;width:47px;height:47px;border-radius:50%;
+  background:radial-gradient(circle,#ffd18b99 0%,#f5a85a33 48%,transparent 72%);pointer-events:none;
+}
+#vote-categories .option.time-day{
+  border-color:#9b8749;
+  background:linear-gradient(115deg,#3b3926,#26333a 78%);
+}
+#vote-categories .option.time-day:after{
+  content:"";position:absolute;z-index:1;right:12px;top:7px;width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle,#ffeaa6 0 23%,#f7d16c88 28% 44%,#f7d16c18 70%,transparent 74%);
+  pointer-events:none;
+}
+#vote-categories .option.time-evening{
+  border-color:#98634d;
+  background:linear-gradient(115deg,#432d39,#282d3a 76%);
+}
+#vote-categories .option.time-evening:after{
+  content:"";position:absolute;z-index:1;right:10px;bottom:-14px;width:46px;height:46px;border-radius:50%;
+  background:radial-gradient(circle,#f3a06c88 0%,#bd657b30 48%,transparent 73%);pointer-events:none;
+}
+#vote-categories .option.time-night{
+  border-color:#536e9b;
+  background:linear-gradient(115deg,#202d4a,#182633 78%);
+}
+#vote-categories .option.time-night:after{
+  content:"";position:absolute;z-index:1;right:15px;top:9px;width:21px;height:21px;border-radius:50%;
+  background:radial-gradient(circle at 36% 35%,#e3efff 0 36%,#a9c7ed 40% 56%,transparent 61%);
+  box-shadow:0 0 15px #a8caff55;pointer-events:none;
+}
+
+/* Keep labels above decoration and selected state clear */
+#vote-categories .option>span{position:relative;z-index:2}
+#vote-categories .option:has(input:checked).weather-rain,
+#vote-categories .option:has(input:checked).weather-clear,
+#vote-categories .option:has(input:checked).weather-fog,
+#vote-categories .option:has(input:checked).weather-cloud,
+#vote-categories .option:has(input:checked).damage-on,
+#vote-categories .option:has(input:checked).damage-off,
+#vote-categories .option:has(input:checked).time-morning,
+#vote-categories .option:has(input:checked).time-day,
+#vote-categories .option:has(input:checked).time-evening,
+#vote-categories .option:has(input:checked).time-night{
+  box-shadow:inset 0 0 0 1px #b9f36b88,0 0 18px #b9f36b24;
+  border-color:var(--accent);
+}
+
 </style>
 </head>
 <body>
@@ -706,8 +859,8 @@ body.vote-confirm-open{overflow:hidden}
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 02">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.02</strong>
+    <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 03">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.03</strong>
     </div>
    </div>
   </div>
