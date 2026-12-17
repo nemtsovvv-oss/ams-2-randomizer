@@ -872,6 +872,33 @@ body.vote-confirm-open{overflow:hidden}
   #vote-categories .vote-track-panel .option .track-layout-icon{flex-basis:29px;width:29px;height:22px}
 }
 
+
+/* Distinct identities for the car classes in admin options */
+.admin-car-class-option{gap:10px;min-height:64px;padding:9px 11px;background:linear-gradient(110deg,#ffffff08,transparent 58%);border-color:#ffffff16}
+.admin-car-class-option .car-class-emblem{display:flex;align-items:center;justify-content:center;flex:0 0 48px;width:48px;height:42px;border:1px solid currentColor;border-radius:10px;font-size:12px;font-weight:950;letter-spacing:-.04em;background:currentColor;position:relative;isolation:isolate}
+.admin-car-class-option .car-class-emblem:before{content:"";position:absolute;inset:3px;border-radius:7px;background:#101a23;z-index:-1}
+.admin-car-class-option .car-class-emblem.group-c{color:#9fc9ed}
+.admin-car-class-option .car-class-emblem.gt1{color:#e7a69b}
+.admin-car-class-option .car-class-emblem.gt-classics{color:#e7c47e}
+.admin-car-class-option .car-class-emblem.lmp{color:#8bd4b8}
+.admin-car-class-option .car-class-emblem.nascar{color:#e8b18b}
+.admin-car-class-option .car-class-emblem.gt3{color:#8fc8df}
+.admin-car-class-option .car-class-emblem.gt4{color:#b7b9e8}
+.admin-car-class-option .car-class-emblem.generic{color:#b7c5d0}
+.admin-car-class-option input[type="checkbox"]{width:16px;height:16px;flex:0 0 16px;margin:0 1px 0 0}
+.admin-car-class-option .admin-option-label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-width:0}
+.admin-car-class-option .admin-option-name{grid-column:1/-1;font-size:13px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.admin-car-class-option .car-class-hint{grid-column:1;color:var(--muted);font-size:10px;line-height:1.2}
+.admin-car-class-option .admin-option-status{grid-column:2;grid-row:2;justify-self:end;padding:3px 7px;border-radius:20px;background:#8bd4b817;color:#9bd8bd;font-size:9px;font-weight:800;white-space:nowrap}
+.admin-car-class-option.disabled-option{opacity:.52;filter:saturate(.45)}
+.admin-car-class-option.disabled-option .admin-option-status{background:#ffffff0c;color:var(--muted)}
+.admin-car-class-option .admin-delete{flex:0 0 30px;width:30px;min-width:30px;height:30px;padding:0;border-radius:8px;font-size:19px;line-height:1}
+@media(max-width:600px){
+ .admin-car-class-option{gap:8px;padding:8px;min-height:60px}
+ .admin-car-class-option .car-class-emblem{flex-basis:42px;width:42px;height:38px;font-size:11px}
+ .admin-car-class-option .admin-option-name{font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -885,7 +912,7 @@ body.vote-confirm-open{overflow:hidden}
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
     <div class="site-version" title="Версия интерфейса: 17 декабря 2026, сборка 04">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.05</strong>
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.17.06</strong>
     </div>
    </div>
   </div>
