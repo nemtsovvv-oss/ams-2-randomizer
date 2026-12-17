@@ -977,14 +977,30 @@ async function loadAdmin() {
   applyEventView();
 }
 
+function carClassIdentity(label) {
+  const value = String(label || "").toLowerCase();
+  if (value.includes("group c")) return { code: "C", tone: "group-c", hint: "Прототипы" };
+  if (value.includes("stock car") || value.includes("nascar")) return { code: "N", tone: "nascar", hint: "Stock Car" };
+  if (value.includes("gt classics") || value.includes("туринг")) return { code: "70s", tone: "gt-classics", hint: "Туринги 70-х" };
+  if (value === "gt1" || value.startsWith("gt1 ")) return { code: "GT1", tone: "gt1", hint: "Gran Turismo" };
+  if (value === "lmp" || value.startsWith("lmp ")) return { code: "LMP", tone: "lmp", hint: "Прототипы" };
+  if (value === "gt3" || value.startsWith("gt3 ")) return { code: "GT3", tone: "gt3", hint: "Gran Turismo" };
+  if (value === "gt4" || value.startsWith("gt4 ")) return { code: "GT4", tone: "gt4", hint: "Gran Turismo" };
+  return { code: "CAR", tone: "generic", hint: "Класс автомобилей" };
+}
+
 function renderAdminOptions() {
   $("admin-categories").innerHTML = categoryOrder.map(cat => {
     const icon=categoryIcons[cat]||"•";
     return `<div class="panel admin-category-panel"><h2><span class="category-icon">${icon}</span>${labels[cat]}</h2>
       <div class="admin-add-row"><input id="new-${cat}" maxlength="80" placeholder="Новый вариант"><button class="btn primary" data-add="${cat}">Добавить</button></div>
-      <div class="options admin-options">${categories.filter(option=>option.category===cat).map(option=>`
-        <div class="option admin-option ${option.active?"":"disabled-option"}"><input type="checkbox" data-toggle-option="${option.id}" ${option.active?"checked":""} title="Активность варианта"><span class="admin-option-label">${escapeHtml(option.label)}<small>${option.active?"Активен":"Отключён"}</small></span><button type="button" class="btn danger admin-delete" data-delete-option="${option.id}">×</button></div>
-      `).join("")||'<div class="muted">Вариантов пока нет</div>'}</div></div>`;
+      <div class="options admin-options">${categories.filter(option=>option.category===cat).map(option=>{
+        const identity = cat === "car_class" ? carClassIdentity(option.label) : null;
+        const emblem = identity ? `<span class="car-class-emblem ${identity.tone}" aria-hidden="true">${identity.code}</span>` : "";
+        const classHint = identity ? `<small class="car-class-hint">${identity.hint}</small>` : "";
+        return `
+        <div class="option admin-option ${cat === "car_class" ? "admin-car-class-option" : ""} ${option.active?"":"disabled-option"}">${emblem}<input type="checkbox" data-toggle-option="${option.id}" ${option.active?"checked":""} title="Активность варианта"><span class="admin-option-label"><span class="admin-option-name">${escapeHtml(option.label)}</span>${classHint}<small class="admin-option-status">${option.active?"Активен":"Отключён"}</small></span><button type="button" class="btn danger admin-delete" data-delete-option="${option.id}" aria-label="Удалить ${escapeHtml(option.label)}">×</button></div>`;
+      }).join("")||'<div class="muted">Вариантов пока нет</div>'}</div></div>`;
   }).join("");
 
   document.querySelectorAll("[data-add]").forEach(button => {
