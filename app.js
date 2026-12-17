@@ -2009,7 +2009,7 @@ function renderGT3Records() {
         <table class="records-table">
           <colgroup><col style="width:29%"><col style="width:12%"><col style="width:20%"><col style="width:20%"><col style="width:19%"></colgroup>
           <thead><tr>
-            ${[["track_name","Трасса"],["class_name","Класс"],["driver_name","Пилот"],["car_name","Авто"],["lap_ms","Время"]].map(([key,label]) => `<th><button type="button" class="records-sort-button" data-record-sort="${key}" aria-label="Сортировать по столбцу ${label}" aria-sort="${recordsSort.key===key?(recordsSort.direction==="asc"?"ascending":"descending"):"none"}">${label}<span>${recordsSort.key===key?(recordsSort.direction==="asc"?" ↑":" ↓"):" ↕"}</span></button></th>`).join("")}
+            ${[["track_name","Трасса"],["class_name","Класс"],["driver_name","Пилот"],["car_name","Авто"],["lap_ms","Время"]].map(([key,label]) => `<th><button type="button" class="records-sort-button" data-record-sort="${key}" aria-label="Сортировать по столбцу ${label}" aria-sort="${recordsSort.key===key?(recordsSort.direction==="asc"?"ascending":"descending"):"none"}">${label}${recordsSort.key===key?`<span aria-hidden="true">${recordsSort.direction==="asc"?"↑":"↓"}</span>`:""}</button></th>`).join("")}
           </tr></thead>
           <tbody>
             ${bestRecords.map((record,index) => `
