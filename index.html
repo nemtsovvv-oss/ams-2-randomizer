@@ -1131,6 +1131,21 @@ body.vote-confirm-open{overflow:hidden}
 
 
 
+
+/* Subtle motorsport vector texture */
+body{
+  background-color:var(--bg)!important;
+  background-image:
+    radial-gradient(ellipse at 80% 0%,#20394a 0,transparent 38%),
+    linear-gradient(135deg,transparent 0 47%,#9fb4c008 47.1% 47.25%,transparent 47.35% 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='560' viewBox='0 0 760 560'%3E%3Cg fill='none' stroke='%239bb2c2' stroke-opacity='.105' stroke-width='1.4'%3E%3Cpath d='M-80 350 C70 350 80 170 230 170 S390 310 510 230 S650 70 840 90' stroke-dasharray='3 10'/%3E%3Cpath d='M-80 374 C55 374 100 194 230 194 S390 334 510 254 S650 94 840 114' stroke-opacity='.055'/%3E%3Cpath d='M130 -60 L130 40 Q130 75 165 75 L250 75 Q285 75 285 110 L285 145 Q285 180 320 180 L370 180' stroke-opacity='.07'/%3E%3C/g%3E%3Cg fill='%23b9f36b' fill-opacity='.12'%3E%3Crect x='610' y='390' width='12' height='12'/%3E%3Crect x='634' y='390' width='12' height='12'/%3E%3Crect x='622' y='402' width='12' height='12'/%3E%3Crect x='646' y='402' width='12' height='12'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:no-repeat,no-repeat,repeat;
+  background-position:center top,center,center;
+  background-size:auto,cover,760px 560px;
+}
+@media(max-width:760px){
+  body{background-size:auto,cover,570px 420px;background-position:center top,center,center top}
+}
 </style>
 </head>
 <body>
@@ -1143,8 +1158,8 @@ body.vote-confirm-open{overflow:hidden}
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 18 декабря 2026, сборка 41">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.18.41</strong>
+    <div class="site-version" title="Версия интерфейса: 18 декабря 2026, сборка 42">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.18.42</strong>
     </div>
    </div>
   </div>
