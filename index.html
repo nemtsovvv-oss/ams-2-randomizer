@@ -1131,42 +1131,6 @@ body.vote-confirm-open{overflow:hidden}
 
 
 
-/* Cinematic photo atmosphere — layered into the page, never used as a raw image */
-body{
-  position:relative;
-  isolation:isolate;
-  background:var(--bg)!important;
-}
-body::before{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  background:
-    linear-gradient(180deg,
-      rgba(5,10,15,.34) 0%,
-      rgba(5,10,15,.52) 28%,
-      rgba(5,10,15,.76) 62%,
-      #0a1016 100%),
-    linear-gradient(90deg,
-      rgba(7,13,19,.72) 0%,
-      rgba(7,13,19,.20) 48%,
-      rgba(7,13,19,.64) 100%),
-    radial-gradient(ellipse at 50% 18%,transparent 0%,rgba(3,8,13,.18) 68%,rgba(3,8,13,.58) 100%),
-    url("https://images.pexels.com/photos/18956548/pexels-photo-18956548.jpeg") center 30% / cover no-repeat;
-  transform:translateZ(0);
-}
-@media(max-width:760px){
-  body::before{
-    background:
-      linear-gradient(180deg,rgba(5,10,15,.48) 0%,rgba(5,10,15,.68) 34%,#0a1016 100%),
-      linear-gradient(90deg,rgba(7,13,19,.42),rgba(7,13,19,.42)),
-      radial-gradient(ellipse at 50% 15%,transparent 0%,rgba(3,8,13,.42) 100%),
-      url("https://images.pexels.com/photos/18956548/pexels-photo-18956548.jpeg") center 24% / cover no-repeat;
-  }
-}
-
 </style>
 </head>
 <body>
@@ -1179,8 +1143,8 @@ body::before{
    </a>
    <div class="site-meta">
     <div class="status" id="connection">Ожидание настройки</div>
-    <div class="site-version" title="Версия интерфейса: 18 декабря 2026, сборка 40">
-     <span class="site-version-dot"></span> BUILD <strong>2026.12.18.40</strong>
+    <div class="site-version" title="Версия интерфейса: 18 декабря 2026, сборка 41">
+     <span class="site-version-dot"></span> BUILD <strong>2026.12.18.41</strong>
     </div>
    </div>
   </div>
