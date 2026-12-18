@@ -29,7 +29,7 @@ let lastStatsLoadedAt = 0;
 let lastRecordsLoadedAt = 0;
 let selectedRecordClass = "Все классы";
 let recordsSort = { key: "class_name", direction: "asc" };
-const recordClasses = ["Group C (Прототипы)", "Stock Car Pro (NASCAR)", "GT1", "LMP", "GT CLASSICS (Туринги 70-х)", "GT3", "GT4"];
+const recordClasses = ["F1", "Group C (Прототипы)", "Stock Car Pro (NASCAR)", "GT1", "LMP", "GT CLASSICS (Туринги 70-х)", "GT3", "GT4"];
 
 let gt3Races = [];
 let gt3Laps = [];
@@ -694,6 +694,7 @@ function trackLayoutSvg(trackName) {
     [/daytona.*nascar|nascar.*daytona/, "M31.9 35.4 L36.4 35 L41.1 33.5 L42.9 32.5 L44.6 31.2 L45.6 30 L45.9 29 L45.5 27.9 L44.4 27 L38.8 25.3 L36.7 25 L32.1 25.1 L30.8 24.8 L30.1 24.2 L30 23.3 L30.5 22.5 L31.5 22 L33.5 21.6 L43.4 21.9 L45.9 21.6 L48.6 20.2 L52.9 16.2 L53.8 15.8 L54.6 15.7 L55.4 16 L55.9 16.7 L55.9 17.6 L55.5 18.6 L54.3 20 L48.6 25.3 L48.1 26 L48.1 26.8 L48.7 27.7 L49.6 28.4 L50.9 28.8 L52.1 28.9 L54.7 27.9 L57.7 25.8 L59.1 24.2 L60.1 22.3 L60.7 20.3 L61 18.2 L60.8 16.1 L60.3 14.1 L59.4 12.3 L58.1 10.6 L55.7 8.6 L53 7.4 L50 6.9 L45.1 6.6 L29.2 6.7 L27.7 7.1 L25.5 8.4 L24.3 8.7 L18.8 7 L14.2 6.8 L11.8 7.2 L9.7 7.8 L7.7 8.9 L6.1 10.2 L4.8 11.8 L3.8 13.7 L3.2 15.8 L3 17.9 L3.2 20 L3.9 22.1 L4.9 23.9 L6.3 25.6 L8.6 27.4 L11.8 29.1 L13.5 29.6 L16.1 29.8 L17.2 30.1 L19.2 31.9 L20.8 32.8 L27 34.7 L31.8 35.4Z"],
     [/brands hatch/, "M27.1 5.3 L32.2 3.4 L34.1 3 L35.4 3.2 L36.5 3.7 L37.4 4.5 L38.1 5.6 L38.4 6.5 L38.6 7.6 L38.4 11.4 L38.1 14.4 L37.8 15 L37.3 15.4 L36.8 15.5 L36.3 15.4 L35.6 14.7 L35.3 13.7 L35.4 10.5 L35 8.6 L34.3 7.4 L33.1 6.9 L31.6 7 L29 7.8 L26.5 8.7 L23.7 10.1 L22.8 10.7 L22.2 11.5 L21.9 12.3 L21.8 13.1 L22.3 14.2 L23.4 15.1 L29.3 16.8 L31.9 17.8 L44.5 24.3 L45.7 25.1 L46.5 25.8 L47.2 26.8 L47.5 27.9 L47.6 29.1 L47.4 30.3 L44.7 37 L44 37.9 L43.1 38.6 L42.2 38.9 L41 39 L38.6 38.7 L35.5 37.6 L33.1 36 L31.4 34.2 L31.1 33.4 L30.8 32.3 L31 30.2 L32.5 25.5 L32.4 24.6 L32 23.8 L31.4 23.3 L30.5 22.8 L18.8 18.3 L17.6 17.6 L16.9 16.5 L16.4 15 L16.6 13.4 L17.2 11.8 L18.4 10.1 L19.6 9 L21.1 8 L27 5.3Z"],
     [/laguna seca/, "M20.8 34.3 L26 37 L28.8 38 L31.2 38.7 L34.2 39 L37.6 38.9 L39.2 38.7 L40.4 38.1 L40.9 37.3 L41 36.4 L40.5 35.7 L39.8 35.2 L38.5 35.2 L34.8 36.1 L32.8 36.2 L30.6 35.8 L29.2 34.8 L28.7 33.7 L28.6 32.3 L30.1 25.6 L30.8 24.1 L31.9 23 L33.4 22.3 L35.4 22 L38.8 22 L41.4 22.3 L50.5 24.6 L52 24.5 L53.2 23.9 L53.7 23.1 L54.1 22.1 L54.1 19.7 L52.1 8.4 L51.6 7 L50.9 6 L48.9 4.6 L46.1 3.9 L42.6 3.6 L34.4 3.7 L29.7 3 L28.7 3.3 L27.5 4.9 L26.6 5.5 L25 5.7 L21.6 5.4 L20.4 5.8 L19.5 6.4 L18.4 8 L18.2 10 L18.6 12 L20.5 16.4 L20.6 17.8 L20.2 19.1 L19.4 20.1 L18.1 21.1 L13.2 23.3 L10.6 24.7 L10 25.2 L9.9 25.9 L10.2 26.7 L11.2 27.7 L20.8 34.3Z"],
+    [/monza\\s*old|old\\s*monza|monza.*oval|oval.*monza/, "M17 5 C9 5 4 11 4 21 C4 31 9 37 17 37 L47 37 C55 37 60 31 60 21 C60 11 55 5 47 5 Z"],
     [/monza/, "M49.1 35.5 L25.8 35.5 L25.2 35.3 L24.7 34.5 L24.2 34.3 L20.6 35.4 L17.1 35.6 L15.1 35.2 L13.1 34.4 L10.9 32.4 L9.2 29.5 L8.5 26.5 L7.3 18.4 L7 17.9 L5.8 16.9 L3.2 10.8 L3 9.6 L3.3 8.5 L4.1 7.7 L5.3 7.3 L10 6.4 L11.3 6.8 L17.8 15.7 L28.3 25.9 L29.5 26.7 L32 26.9 L34.2 28.1 L36 28.4 L58.7 28.6 L60 29 L60.8 29.9 L61 31 L60.6 32.3 L59.8 33.4 L58.5 34.3 L55.3 35.1 L49.2 35.5Z"],
     [/le mans|sarthe/, "M10.1 24.4 L7.1 22.5 L5.5 21.2 L4.9 20 L4.7 18.2 L4 17.5 L3.5 14.2 L4.1 12.2 L3.2 10.9 L3 9.8 L3.3 7.7 L4.3 6.9 L7.5 6.5 L11.3 6.7 L24.5 9.5 L25.8 10.3 L27.7 10.1 L44.6 13.8 L46 13.6 L47.2 14.3 L50.3 15.2 L57.6 18.9 L59.8 20.1 L61 21.2 L60.8 21.7 L55.8 26.6 L51.4 29.5 L45.3 32.3 L42.8 32.2 L42.5 32.8 L42.2 35.2 L41.8 35.5 L35.9 33.8 L28.4 33.5 L27.6 33 L27 31.5 L26.5 30.8 L25.1 30.1 L23.5 30.4 L22.7 30.3 L22 29.7 L21.6 28.4 L20.9 27.8 L17.4 26.2 L13.9 25.3 L11.5 25.3 L10.1 24.4Z"],
     [/hockenheim/, "M7.4 29.7 L3.4 21.7 L3.1 20.1 L3.3 18.7 L4.6 16 L7 12.8 L15.1 4.1 L16.4 3 L17.2 3 L17.9 3.5 L18.5 4.6 L19.3 7.5 L20.3 8.6 L22.1 9.9 L24.9 11.4 L28.4 12.9 L31.1 13.8 L34 14.3 L39.2 14.6 L43.3 14.1 L47.6 12.9 L59.4 8.5 L60.4 8.5 L60.9 8.9 L60.9 9.5 L60.2 10.1 L49.4 17.1 L47.6 18.1 L44.8 18.4 L37.5 17.1 L35.8 17.3 L35.2 18.2 L35.1 19.3 L36.5 22.3 L36.8 23.4 L36.6 24.4 L36.1 25.5 L35 26.6 L33.2 28 L26.7 32.2 L24.5 33.3 L22.6 33.6 L20.8 33 L19.2 31.5 L14.7 25.9 L13.5 25.3 L12.3 25.6 L11.7 26.2 L11.6 27.1 L12.5 29.9 L13.6 31.1 L16.6 33.4 L17.7 35.2 L17.7 36.2 L17.2 37.2 L15 38.8 L14.1 39 L13.1 38.9 L11.4 37.5 L10.3 36 L7.4 29.8Z"],
@@ -748,7 +749,7 @@ function renderVoteCategory(cat, extraClass = "") {
             const layout = cat === "track" ? trackLayoutSvg(option.label) : "";
             const visual = voteOptionClass(cat, option.label);
             const classIdentity = cat === "car_class" ? carClassIdentity(option.label) : null;
-            const classEmblem = classIdentity ? `<span class="car-class-emblem ${classIdentity.tone}" aria-hidden="true">${classIdentity.code}</span>` : "";
+            const classEmblem = classIdentity ? `<span class="car-class-emblem ${classIdentity.tone}" aria-hidden="true">${carClassEmblemContent(classIdentity)}</span>` : "";
             const classHint = classIdentity ? `<small class="car-class-hint">${classIdentity.hint}</small>` : "";
             return `
               <label class="option ${winners.includes(String(option.id)) ? "winning-option" : ""} ${cat === "track" ? "track-option" : ""} ${cat === "car_class" ? "vote-car-class-option" : ""} ${visual}">
@@ -1113,6 +1114,7 @@ function setupAdminAccordions() {
 
 function carClassIdentity(label) {
   const value = String(label || "").toLowerCase();
+  if (/^f1\\b|formula\\s*1|formula one/.test(value)) return { code: "F1", tone: "f1", hint: "Formula 1" };
   if (value.includes("group c")) return { code: "C", tone: "group-c", hint: "Прототипы" };
   if (value.includes("stock car") || value.includes("nascar")) return { code: "N", tone: "nascar", hint: "Stock Car" };
   if (value.includes("gt classics") || value.includes("туринг")) return { code: "70s", tone: "gt-classics", hint: "Туринги 70-х" };
@@ -1121,6 +1123,11 @@ function carClassIdentity(label) {
   if (value === "gt3" || value.startsWith("gt3 ")) return { code: "GT3", tone: "gt3", hint: "Gran Turismo" };
   if (value === "gt4" || value.startsWith("gt4 ")) return { code: "GT4", tone: "gt4", hint: "Gran Turismo" };
   return { code: "CAR", tone: "generic", hint: "Класс автомобилей" };
+}
+
+function carClassEmblemContent(identity) {
+  if (identity?.tone === "f1") return `<svg class="f1-car-icon" viewBox="0 0 48 32" aria-hidden="true" focusable="false"><path d="M18 3h12l2 5 4 3 3 5-2 3-5-2-3 3h-8l-3-3-5 2-2-3 3-5 4-3z M18 3h-7v4h9m10-4h7v4h-9M21 17l-3 6h12l-3-6M18 23l-5 5h22l-5-5M13 11H7v7h8m20-7h6v7h-8" /></svg>`;
+  return escapeHtml(identity?.code || "CAR");
 }
 
 function renderAdminOptions() {
@@ -2015,7 +2022,7 @@ function renderGT3Records() {
             ${bestRecords.map((record,index) => `
               <tr class="record-row ${index % 2 ? "record-row-alt" : "record-row-base"}">
                 <td class="record-track-cell">${escapeHtml(record.track_name)}</td>
-                <td class="record-class-cell"><span class="car-class-emblem ${carClassIdentity(record.class_name).tone}" title="${escapeHtml(record.class_name)}" aria-label="${escapeHtml(record.class_name)}">${escapeHtml(carClassIdentity(record.class_name).code)}</span></td>
+                <td class="record-class-cell"><span class="car-class-emblem ${carClassIdentity(record.class_name).tone}" title="${escapeHtml(record.class_name)}" aria-label="${escapeHtml(record.class_name)}">${carClassEmblemContent(carClassIdentity(record.class_name))}</span></td>
                 <td><span class="record-driver-name" style="--driver-color:${recordDriverColor(record.driver_name)}">${escapeHtml(record.driver_name)}</span></td>
                 <td>${escapeHtml(record.car_name || "—")}</td>
                 <td class="records-time"><span class="record-time-value">${formatLapTime(record.lap_ms)}</span></td>
