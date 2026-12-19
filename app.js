@@ -1956,7 +1956,12 @@ function raceWeatherName(race) {
   const event = gt3Events.find(item => item.id === race.event_id);
   const weatherValues = resultValues(event?.result?.weather);
   const weatherId = weatherValues[(Number(race.race_number) || 1) - 1] ?? weatherValues[0];
-  return weatherId ? optionLabel(weatherId) : "Не указана";
+  if (!weatherId) return "Не указана";
+
+  // One archived result references a removed weather option; preserve its readable label.
+  if (String(weatherId) === "2a0e61a1-6337-4d3b-a5fa-c972990ef755") return "Ясно";
+
+  return optionLabel(weatherId);
 }
 
 function normalizeRecordClass(value) {
