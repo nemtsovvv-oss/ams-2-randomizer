@@ -1119,7 +1119,7 @@ function carClassIdentity(label) {
   const value = String(label || "").toLowerCase();
   if (/^f1\b|formula\s*1|formula one/.test(value)) return { code: "F1", tone: "f1", hint: "Formula 1" };
   if (value.includes("group c")) return { code: "C", tone: "group-c", hint: "Прототипы" };
-  if (value.includes("stock car") || value.includes("nascar")) return { code: "N", tone: "nascar", hint: "Stock Car" };
+  if (value.includes("stock car") || value.includes("nascar")) return { code: "N", tone: "nascar", hint: "NASCAR" };
   if (value.includes("gt classics") || value.includes("туринг")) return { code: "70s", tone: "gt-classics", hint: "Туринги 70-х" };
   if (value === "gt1" || value.startsWith("gt1 ")) return { code: "GT1", tone: "gt1", hint: "Gran Turismo" };
   if (value === "lmp" || value.startsWith("lmp ")) return { code: "LMP", tone: "lmp", hint: "Прототипы" };
