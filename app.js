@@ -713,7 +713,8 @@ function trackLayoutSvg(trackName) {
   ];
   const path = layouts.find(([pattern]) => pattern.test(name))?.[1];
   if (!path) return "";
-  return `<svg class="track-layout-icon" viewBox="0 0 64 42" role="img" aria-label="Схема трассы" focusable="false"><path d="${path}"/></svg>`;
+  const offset = /monza\\s*old|old\\s*monza|monza.*combined|combined.*monza|monza.*10\\s*km|monza.*oval|oval.*monza/.test(name) ? ' transform="translate(0 6.5)"' : "";
+  return `<svg class="track-layout-icon" viewBox="0 0 64 42" role="img" aria-label="Схема трассы" focusable="false"><path d="${path}"${offset}/></svg>`;
 }
 
 function voteOptionClass(category, label) {
