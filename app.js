@@ -28,6 +28,7 @@ let adminLoaded = false;
 let lastStatsLoadedAt = 0;
 let lastRecordsLoadedAt = 0;
 let selectedRecordClass = "Все классы";
+let selectedRecordWeather = "Все условия";
 let recordsSort = { key: "class_name", direction: "asc" };
 const recordClasses = ["F1", "Group C (Прототипы)", "Stock Car Pro (NASCAR)", "GT1", "LMP", "GT CLASSICS (Туринги 70-х)", "GT3", "GT4"];
 
@@ -1951,6 +1952,13 @@ function raceClassName(race) {
   return classId ? optionLabel(classId) : "GT3";
 }
 
+function raceWeatherName(race) {
+  const event = gt3Events.find(item => item.id === race.event_id);
+  const weatherValues = resultValues(event?.result?.weather);
+  const weatherId = weatherValues[(Number(race.race_number) || 1) - 1] ?? weatherValues[0];
+  return weatherId ? optionLabel(weatherId) : "Не указана";
+}
+
 function normalizeRecordClass(value) {
   return String(value || "").trim().toLocaleLowerCase("ru-RU");
 }
@@ -1970,18 +1978,22 @@ function renderGT3Records() {
   if (!container) return;
 
   const allClasses = selectedRecordClass === "Все классы";
+  const allWeather = selectedRecordWeather === "Все условия";
   const matchesClass = race => allClasses ||
     normalizeRecordClass(raceClassName(race)) === normalizeRecordClass(selectedRecordClass);
-  const classRaces = gt3Races.filter(matchesClass);
+  const matchesWeather = race => allWeather ||
+    normalizeRecordClass(raceWeatherName(race)) === normalizeRecordClass(selectedRecordWeather);
+  const classRaces = gt3Races.filter(race => matchesClass(race) && matchesWeather(race));
   const bestByTrackAndClass = new Map();
 
   classRaces.forEach(race => {
     const className = raceClassName(race);
-    const key = String(race.track_name || "").trim().toLowerCase() + "::" + normalizeRecordClass(className);
+    const weatherName = raceWeatherName(race);
+    const key = String(race.track_name || "").trim().toLowerCase() + "::" + normalizeRecordClass(className) + "::" + normalizeRecordClass(weatherName);
     getRaceLaps(race.id).forEach(lap => {
       const previous = bestByTrackAndClass.get(key);
       if (!previous || lap.lap_ms < previous.lap_ms) {
-        bestByTrackAndClass.set(key, { ...lap, track_name: race.track_name, class_name: className });
+        bestByTrackAndClass.set(key, { ...lap, track_name: race.track_name, class_name: className, weather_name: weatherName });
       }
     });
   });
@@ -1995,9 +2007,11 @@ function renderGT3Records() {
     if (!comparison) comparison = a.track_name.localeCompare(b.track_name,"ru") || a.lap_ms-b.lap_ms;
     return comparison * (recordsSort.direction === "desc" ? -1 : 1);
   });
-  const history = sortedGT3Races().filter(matchesClass);
+  const history = sortedGT3Races().filter(race => matchesClass(race) && matchesWeather(race));
   const lapCount = classRaces.reduce((sum,race) => sum + getRaceLaps(race.id).length,0);
   const filterClasses = ["Все классы", ...recordClasses];
+  const weatherOptions = ["Все условия", ...new Set(gt3Races.map(raceWeatherName).filter(name => name !== "Не указана"))];
+  if (gt3Races.some(race => raceWeatherName(race) === "Не указана")) weatherOptions.push("Не указана");
   const selectedLabel = allClasses ? "Все классы" : selectedRecordClass;
 
   container.innerHTML = `
@@ -2009,20 +2023,27 @@ function renderGT3Records() {
         `).join("")}
       </select>
     </div>
+    <div class="record-class-select-wrap">
+      <label class="record-class-select-label" for="record-weather-select">Погодные условия</label>
+      <select id="record-weather-select" class="record-class-select" aria-label="Фильтр по погоде">
+        ${weatherOptions.map(name => `<option value="${escapeHtml(name)}" ${name === selectedRecordWeather ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}
+      </select>
+    </div>
 
-    <h3 class="record-section-title">Лучшие хот-лапы · ${escapeHtml(selectedLabel)}</h3>
+    <h3 class="record-section-title">Лучшие хот-лапы · ${escapeHtml(selectedLabel)} · ${escapeHtml(selectedRecordWeather)}</h3>
     ${bestRecords.length ? `
       <div class="records-table-wrap">
         <table class="records-table">
-          <colgroup><col style="width:29%"><col style="width:12%"><col style="width:20%"><col style="width:20%"><col style="width:19%"></colgroup>
+          <colgroup><col style="width:23%"><col style="width:10%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:16%"></colgroup>
           <thead><tr>
-            ${[["track_name","Трасса"],["class_name","Класс"],["driver_name","Пилот"],["car_name","Авто"],["lap_ms","Время"]].map(([key,label]) => `<th><button type="button" class="records-sort-button" data-record-sort="${key}" aria-label="Сортировать по столбцу ${label}" aria-sort="${recordsSort.key===key?(recordsSort.direction==="asc"?"ascending":"descending"):"none"}">${label}${recordsSort.key===key?`<span aria-hidden="true">${recordsSort.direction==="asc"?"↑":"↓"}</span>`:""}</button></th>`).join("")}
+            ${[["track_name","Трасса"],["class_name","Класс"],["weather_name","Погода"],["driver_name","Пилот"],["car_name","Авто"],["lap_ms","Время"]].map(([key,label]) => `<th><button type="button" class="records-sort-button" data-record-sort="${key}" aria-label="Сортировать по столбцу ${label}" aria-sort="${recordsSort.key===key?(recordsSort.direction==="asc"?"ascending":"descending"):"none"}">${label}${recordsSort.key===key?`<span aria-hidden="true">${recordsSort.direction==="asc"?"↑":"↓"}</span>`:""}</button></th>`).join("")}
           </tr></thead>
           <tbody>
             ${bestRecords.map((record,index) => `
               <tr class="record-row ${index % 2 ? "record-row-alt" : "record-row-base"}">
                 <td class="record-track-cell">${escapeHtml(record.track_name)}</td>
                 <td class="record-class-cell"><span class="car-class-emblem ${carClassIdentity(record.class_name).tone}" title="${escapeHtml(record.class_name)}" aria-label="${escapeHtml(record.class_name)}">${carClassEmblemContent(carClassIdentity(record.class_name))}</span></td>
+                <td>${escapeHtml(record.weather_name)}</td>
                 <td><span class="record-driver-name" style="--driver-color:${recordDriverColor(record.driver_name)}">${escapeHtml(record.driver_name)}</span></td>
                 <td>${escapeHtml(record.car_name || "—")}</td>
                 <td class="records-time"><span class="record-time-value">${formatLapTime(record.lap_ms)}</span></td>
@@ -2044,7 +2065,7 @@ function renderGT3Records() {
           return `
             <div class="gt3-history-card">
               <div class="gt3-history-heading">${escapeHtml(getRaceTitle(race))} · Гонка ${race.race_number}</div>
-              <div class="gt3-history-sub">${escapeHtml(getRaceDate(race))} · ${escapeHtml(race.track_name)} · ${escapeHtml(raceClassName(race))}</div>
+              <div class="gt3-history-sub">${escapeHtml(getRaceDate(race))} · ${escapeHtml(race.track_name)} · ${escapeHtml(raceClassName(race))} · Погода: ${escapeHtml(raceWeatherName(race))}</div>
               ${laps.length ? `
                 <div class="gt3-lap-list">
                   ${laps.map(lap => `
@@ -2071,6 +2092,10 @@ function renderGT3Records() {
 
   container.querySelector("#record-class-select")?.addEventListener("change",event => {
     selectedRecordClass = event.target.value;
+    renderGT3Records();
+  });
+  container.querySelector("#record-weather-select")?.addEventListener("change",event => {
+    selectedRecordWeather = event.target.value;
     renderGT3Records();
   });
   container.querySelectorAll("[data-record-sort]").forEach(button => {
