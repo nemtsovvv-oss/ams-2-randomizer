@@ -280,6 +280,18 @@ function installExtraStyles() {
   const style = document.createElement("style");
   style.id = "extra-styles";
   style.textContent = `
+    .manual-race-dialog{width:min(760px,calc(100vw - 28px));max-height:88vh;overflow:auto}
+    .manual-race-kicker{font-size:10px;font-weight:850;letter-spacing:.16em;color:var(--accent);margin-bottom:8px}
+    .manual-race-form{margin-top:16px}
+    .manual-race-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .manual-race-section{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d1720}
+    .manual-race-section-title{display:grid;gap:3px;margin-bottom:12px}
+    .manual-race-section-title span{font-size:9px;letter-spacing:.14em;color:var(--accent);font-weight:850}
+    .manual-race-section-title strong{font-size:15px}
+    .manual-race-field{display:grid;gap:5px;margin-top:10px;min-width:0}
+    .manual-race-field>span{font-size:11px;color:var(--muted);font-weight:750}
+    .manual-race-field select{width:100%;min-width:0;min-height:40px;padding:8px 30px 8px 10px;border:1px solid var(--line);border-radius:8px;background:#111e29;color:var(--text);font:inherit;font-size:12px}
+    @media(max-width:620px){.manual-race-grid{grid-template-columns:1fr}.manual-race-dialog{padding:18px}.manual-race-section{padding:10px}}
     .voter-list{display:grid;gap:7px;margin-top:14px}
     .voter-card{border:1px solid var(--line);border-radius:10px;background:#0d1720;overflow:hidden}
     .voter-name{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;font-weight:800;cursor:pointer;list-style:none}
@@ -1064,6 +1076,8 @@ async function loadAdmin() {
     : "Сейчас нет активного вечера. Создай новый, когда будете готовы.";
   $("toggle-event").classList.toggle("hidden", !currentEvent);
   $("draw").classList.toggle("hidden", !currentEvent);
+  $("manual-races").classList.toggle("hidden", !currentEvent);
+  $("manual-races").onclick = saveManualRaces;
   $("finish-event").classList.toggle("hidden", !currentEvent);
   $("toggle-event").textContent = isOpen ? "Закрыть голосование" : "Открыть голосование";
 
@@ -1825,6 +1839,43 @@ async function applyRaceRules(result, eventId) {
   return { ...result, track: tracks, car_class: classes };
 }
 
+
+function showManualRaceEditor() {
+ return new Promise(resolve => {
+  const activeOptions = Object.fromEntries(categoryOrder.map(category => [category,categories.filter(option => option.category === category && option.active)]));
+  const missing = categoryOrder.filter(category => !activeOptions[category].length);
+  if (missing.length) { showNotice("Нет активных вариантов: " + missing.map(category => labels[category]).join(", ")); resolve(null); return; }
+  const existing = currentEvent?.result || {};
+  const backdrop = document.createElement("div"); backdrop.className = "ui-dialog-backdrop manual-race-backdrop";
+  const dialog = document.createElement("section"); dialog.className = "ui-dialog manual-race-dialog";
+  dialog.setAttribute("role","dialog"); dialog.setAttribute("aria-modal","true");
+  const selectMarkup = (category,raceIndex) => {
+   const options = activeOptions[category]; const previous = resultValues(existing[category])[raceIndex];
+   const gt3 = options.find(option => option.label.toUpperCase().includes("GT3"));
+   const preferred = previous && options.some(option => String(option.id) === String(previous)) ? String(previous) : (category === "car_class" ? String(gt3?.id ?? options[0].id) : String(options[0].id));
+   return `<label class="manual-race-field"><span>${labels[category]}</span><select name="${category}-${raceIndex}" required>${options.map(option => `<option value="${escapeHtml(option.id)}" ${String(option.id) === preferred ? "selected" : ""}>${escapeHtml(option.label)}</option>`).join("")}</select></label>`;
+  };
+  dialog.innerHTML = `<div class="manual-race-kicker">AMS2 / RACE NIGHT</div><h2 class="ui-dialog-title">Настройка гонок вручную</h2><p class="ui-dialog-message">Выберите все условия самостоятельно. Для обеих гонок можно задать одинаковый класс и трассу.</p><form class="manual-race-form"><div class="manual-race-grid">${[0,1].map(index => `<section class="manual-race-section"><div class="manual-race-section-title"><span>RACE 0${index+1}</span><strong>${index===0?"Первая гонка":"Вторая гонка"}</strong></div>${categoryOrder.map(category => selectMarkup(category,index)).join("")}</section>`).join("")}</div><div class="ui-dialog-actions"><button class="ui-dialog-btn" type="button" data-cancel>Отмена</button><button class="ui-dialog-btn primary" type="submit">Сохранить условия</button></div></form>`;
+  backdrop.appendChild(dialog); document.body.appendChild(backdrop);
+  const finish = value => { document.removeEventListener("keydown",onKey); backdrop.remove(); resolve(value); };
+  const onKey = event => { if(event.key==="Escape") finish(null); }; document.addEventListener("keydown",onKey);
+  dialog.querySelector("[data-cancel]").onclick=()=>finish(null);
+  backdrop.onclick=event=>{if(event.target===backdrop)finish(null);};
+  dialog.querySelector("form").onsubmit=event=>{event.preventDefault();const result={};categoryOrder.forEach(category=>{result[category]=[0,1].map(index=>dialog.querySelector('[name="'+category+'-'+index+'"]').value);});finish(result);};
+  dialog.querySelector("select")?.focus();
+ });
+}
+async function saveManualRaces() {
+ if(!currentEvent||!isAdmin)return;
+ const result=await showManualRaceEditor(); if(!result)return;
+ const button=$("manual-races"); if(button){button.disabled=true;button.textContent="Сохраняем условия…";}
+ const {error}=await sb.from("events").update({result,voting_open:false}).eq("id",currentEvent.id);
+ if(error){if(button){button.disabled=false;button.textContent="Задать гонки вручную";}showNotice("Не удалось сохранить условия: "+error.message);return;}
+ currentEvent.result=result;isOpen=false;$("event-state").textContent="Условия заданы вручную";$("toggle-event").textContent="Открыть голосование";
+ await loadResult();await renderGT3EntryForms();await playDrawReveal(result);tab("result");
+ if(button){button.disabled=false;button.textContent="Задать гонки вручную";}
+ showNotice("Условия обеих гонок сохранены. Голосование закрыто.");
+}
 $("draw").onclick = async () => {
   if (!currentEvent || !isAdmin) return;
 
