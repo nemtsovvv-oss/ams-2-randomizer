@@ -2595,9 +2595,8 @@ async function loadResult() {
         const weatherName = optionLabel(weather[index] ?? weather[0] ?? "—");
         const timeName = optionLabel(timeOfDay[index] ?? timeOfDay[0] ?? "—");
         const damageName = optionLabel(damage[index] ?? damage[0] ?? "—");
-        const record = gt3 ? getBestRecord(trackName, carClass) : null;
-
         const gt3 = isGT3Class(classes[index] ?? classes[0]);
+        const record = gt3 ? getBestRecord(trackName, carClass) : null;
         const classIdentity = carClassIdentity(carClass);
         const weatherVisual = voteOptionClass("weather", weatherName);
         const timeVisual = voteOptionClass("time_of_day", timeName);
