@@ -241,12 +241,14 @@ function getRaceLaps(raceId) {
     .sort((a, b) => a.lap_ms - b.lap_ms);
 }
 
-function getBestRecord(trackName) {
-  const key = String(trackName || "").trim().toLowerCase();
+function getBestRecord(trackName, className) {
+  const trackKey = String(trackName || "").trim().toLowerCase();
+  const classKey = normalizeRecordClass(className);
 
   const raceIds = gt3Races
     .filter(race =>
-      String(race.track_name || "").trim().toLowerCase() === key
+      String(race.track_name || "").trim().toLowerCase() === trackKey &&
+      normalizeRecordClass(raceClassName(race)) === classKey
     )
     .map(race => race.id);
 
@@ -2593,7 +2595,7 @@ async function loadResult() {
         const weatherName = optionLabel(weather[index] ?? weather[0] ?? "—");
         const timeName = optionLabel(timeOfDay[index] ?? timeOfDay[0] ?? "—");
         const damageName = optionLabel(damage[index] ?? damage[0] ?? "—");
-        const record = getBestRecord(trackName);
+        const record = gt3 ? getBestRecord(trackName, carClass) : null;
 
         const gt3 = isGT3Class(classes[index] ?? classes[0]);
         const classIdentity = carClassIdentity(carClass);
